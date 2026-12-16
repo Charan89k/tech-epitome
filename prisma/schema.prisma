@@ -544,6 +544,8 @@ enum AchievementKind {
   PATTERN_MASTERY
   COURSE_COMPLETION
   REVIEW_CONSISTENCY
+  ASSESSMENT_COMPLETED
+  INTERVIEW_COMPLETED
 }
 
 // ===========================================================================
@@ -578,6 +580,7 @@ model User {
   profile  Profile?
 
   chapterProgress       UserChapterProgress[]
+  courseEnrollments     CourseEnrollment[]
   problemProgress       UserProblemProgress[]
   patternMastery        UserPatternMastery[]
   submissions           Submission[]
@@ -761,6 +764,7 @@ model Course {
   sections CourseSection[]
 
   cohortAssignments CohortAssignment[]
+  enrollments       CourseEnrollment[]
 
   @@index([track, status, order])
   @@index([status])
@@ -1240,6 +1244,21 @@ model QuizAttempt {
 // ===========================================================================
 // PROGRESS, MASTERY & REVIEW
 // ===========================================================================
+
+/// A course a learner chose to follow. Says nothing about progress, which is
+/// UserChapterProgress, so leaving and rejoining loses nothing.
+model CourseEnrollment {
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId])
+  @@index([courseId])
+  @@map("course_enrollments")
+}
 
 model UserChapterProgress {
   id        String         @id @default(cuid())
@@ -2396,6 +2415,12 @@ model Assessment {
   durationMinutes    Int?
   maxAttempts        Int         @default(1)
   scorePolicy        ScorePolicy @default(BEST)
+  /// Percent of a choice question's points taken off for a wrong answer.
+  /// Unanswered questions cost nothing, and a total never goes below zero.
+  negativeMarkPercent Int        @default(0)
+  /// Each attempt gets its own order, derived from its id (lib/campus/shuffle).
+  shuffleQuestions   Boolean     @default(false)
+  shuffleOptions     Boolean     @default(false)
   /// Show the student their score as soon as an attempt is finalised.
   showScoreOnSubmit  Boolean     @default(false)
   /// Set by staff after closing; reveals answers and feedback to students.

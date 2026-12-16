@@ -107,6 +107,8 @@ export async function recomputeScore(
     }
     raw += points;
   }
+  // Negative marks reduce what was earned; they never take a total below zero.
+  raw = Math.max(0, raw);
   const score =
     Math.round(
       applyLatePenalty(raw, attempt.late, attempt.assessment.latePenaltyPercent) * 100
@@ -126,6 +128,7 @@ async function loadForGrading(attemptId: string) {
       id: true,
       status: true,
       userId: true,
+      assessment: { select: { negativeMarkPercent: true } },
       version: { select: { questions: true, answerKey: { select: { key: true } } } },
       answers: {
         select: {
@@ -154,7 +157,14 @@ export async function gradeAttempt(attemptId: string): Promise<void> {
       if (!q || q.kind !== "CHOICE" || expected == null) continue;
       await tx.attemptAnswer.update({
         where: { id: answer.id },
-        data: { autoPoints: scoreChoice(expected, answer.value, q.points) },
+        data: {
+          autoPoints: scoreChoice(
+            expected,
+            answer.value,
+            q.points,
+            attempt.assessment.negativeMarkPercent
+          ),
+        },
       });
     }
     await recomputeScore(tx, attemptId);

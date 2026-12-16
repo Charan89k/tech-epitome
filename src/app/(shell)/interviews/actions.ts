@@ -11,6 +11,7 @@ import type { AIMessage } from "@/lib/ai/types";
 import { checkFeedback } from "@/lib/interview/feedback";
 import { fence } from "@/lib/tutor/policy";
 import { recordEvent } from "@/lib/analytics";
+import { awardAchievements } from "@/services/achievements";
 import { notifyInterviewGraded } from "@/services/notifications";
 import { canAccess, FEATURES } from "@/lib/auth/access";
 import { requireCampusUserOrThrow } from "@/lib/campus-access";
@@ -402,6 +403,7 @@ export async function generateFeedbackAction(
   if (!saved) return { ok: false, error: "That interview is not available." };
 
   await recordEvent(user.id, "interview_completed", { sessionId });
+  await awardAchievements(user.id);
   await notifyInterviewGraded({
     userId: user.id,
     sessionId,

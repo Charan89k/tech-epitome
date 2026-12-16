@@ -9,6 +9,7 @@ import {
   phaseOf,
   type Phase,
 } from "@/lib/campus/rules";
+import { orderPaper } from "@/lib/campus/shuffle";
 import { prisma } from "@/lib/db";
 import { RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { InstitutionError, scopeOf, type MemberContext } from "@/lib/tenancy/context";
@@ -105,6 +106,7 @@ export type StudentAssessment = {
   durationMinutes: number | null;
   maxAttempts: number;
   scorePolicy: "BEST" | "LATEST";
+  negativeMarkPercent: number;
   maxScore: number | null;
   resultsReleased: boolean;
   attempts: StudentAttemptRow[];
@@ -176,6 +178,7 @@ export async function getStudentAssessment(
     durationMinutes: a.durationMinutes,
     maxAttempts: a.maxAttempts,
     scorePolicy: a.scorePolicy,
+    negativeMarkPercent: a.negativeMarkPercent,
     maxScore,
     resultsReleased: Boolean(a.resultsReleasedAt),
     attempts: rows,
@@ -267,6 +270,7 @@ export type AttemptPaper = {
   deadlineAt: Date;
   closesAt: Date;
   serverNow: Date;
+  negativeMarkPercent: number;
   questions: PaperQuestion[];
   answers: Record<string, { value: unknown; seq: number }>;
 };
@@ -291,6 +295,9 @@ export async function getAttemptPaper(
             instructions: true,
             closesAt: true,
             lateUntil: true,
+            negativeMarkPercent: true,
+            shuffleQuestions: true,
+            shuffleOptions: true,
           },
         },
         version: { select: { questions: true } },
@@ -312,7 +319,12 @@ export async function getAttemptPaper(
     deadlineAt: attempt.deadlineAt,
     closesAt: attempt.assessment.closesAt,
     serverNow: new Date(),
-    questions: attempt.version.questions as PaperQuestion[],
+    negativeMarkPercent: attempt.assessment.negativeMarkPercent,
+    questions: orderPaper(
+      attempt.version.questions as PaperQuestion[],
+      attempt.assessment,
+      attempt.id
+    ),
     answers: Object.fromEntries(
       attempt.answers.map((a) => [a.questionKey, { value: a.value, seq: a.seq }])
     ),
@@ -324,6 +336,7 @@ function validValue(question: PaperQuestion, value: unknown): boolean {
   if (question.kind === "CODING") return codingValueSchema.safeParse(value).success;
   const parsed = choiceValueSchema.safeParse(value);
   if (!parsed.success) return false;
+  if (parsed.data === null) return true;
   const ids = new Set(question.options.map((o) => o.id));
   const multi = question.type === "MULTI_SELECT";
   if (multi !== Array.isArray(parsed.data)) return false;
@@ -474,7 +487,13 @@ export async function getAttemptReview(
         maxScore: true,
         needsGrading: true,
         assessment: {
-          select: { title: true, resultsReleasedAt: true, showScoreOnSubmit: true },
+          select: {
+            title: true,
+            resultsReleasedAt: true,
+            showScoreOnSubmit: true,
+            shuffleQuestions: true,
+            shuffleOptions: true,
+          },
         },
         version: { select: { questions: true } },
         answers: {
@@ -526,7 +545,15 @@ export async function getAttemptReview(
     maxScore: attempt.maxScore,
     needsGrading: attempt.needsGrading,
     showKey,
-    questions: (attempt.version.questions as PaperQuestion[]).map((q) => {
+    // Students see the order they sat; staff see the paper as written.
+    questions: (teacher
+      ? (attempt.version.questions as PaperQuestion[])
+      : orderPaper(
+          attempt.version.questions as PaperQuestion[],
+          attempt.assessment,
+          attempt.id
+        )
+    ).map((q) => {
       const a = attempt.answers.find((x) => x.questionKey === q.key);
       return {
         ...q,

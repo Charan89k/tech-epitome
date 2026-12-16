@@ -58,6 +58,8 @@ type Counters = {
   patternsMastered: number;
   coursesCompleted: number;
   reviewsCleared: number;
+  assessmentsSubmitted: number;
+  interviewsCompleted: number;
 };
 
 /**
@@ -76,6 +78,8 @@ async function readCounters(userId: string): Promise<Counters> {
     profile,
     patternsMastered,
     reviewsCleared,
+    assessmentsSubmitted,
+    interviewsCompleted,
   ] = await prisma.$transaction([
     prisma.userProblemProgress.count({ where: { userId, status: "SOLVED" } }),
     prisma.userProblemProgress.count({
@@ -92,6 +96,13 @@ async function readCounters(userId: string): Promise<Counters> {
       where: { userId, score: { gte: PATTERN_MASTERY_THRESHOLD } },
     }),
     prisma.reviewItem.count({ where: { userId, totalReviews: { gt: 0 } } }),
+    // Submitted by the student with something in it, not closed by the clock.
+    prisma.assessmentAttempt.count({
+      where: { userId, finish: "SUBMITTED", answers: { some: {} } },
+    }),
+    prisma.interviewSession.count({
+      where: { userId, evaluation: { isNot: null } },
+    }),
   ]);
 
   return {
@@ -102,6 +113,8 @@ async function readCounters(userId: string): Promise<Counters> {
     patternsMastered,
     coursesCompleted: await countCompletedCourses(userId),
     reviewsCleared,
+    assessmentsSubmitted,
+    interviewsCompleted,
   };
 }
 
@@ -177,6 +190,10 @@ function counterFor(
       return counters.coursesCompleted;
     case "REVIEW_CONSISTENCY":
       return counters.reviewsCleared;
+    case "ASSESSMENT_COMPLETED":
+      return counters.assessmentsSubmitted;
+    case "INTERVIEW_COMPLETED":
+      return counters.interviewsCompleted;
     default:
       return 0;
   }

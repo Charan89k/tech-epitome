@@ -114,6 +114,12 @@ penalty applies to the attempt's total.
 
 - Choice questions are all or nothing. A select-all answer is compared as
   a set, like the platform quizzes.
+- A wrong choice can cost a percentage of its question's points
+  (`negativeMarkPercent`, 0 by default). A blank or cleared answer and a
+  coding answer never lose marks, and a total never goes below zero.
+- Question and option order can be shuffled per attempt. The order comes from
+  the attempt's id, so it survives a reload; staff always see the paper as
+  written. Both rules freeze on publish.
 - Coding answers are run against the problem's hidden tests after
   submission, time running out or staff closing the exam, if code execution is enabled (see [EXECUTION.md](EXECUTION.md)).
   Otherwise they wait for staff, and the attempt shows "needs grading" with
@@ -192,7 +198,7 @@ production.
   grading time; the tests are not frozen with the version.
 - An automatic grade in progress cannot be cancelled, and there is no
   regrade button (staff override each answer instead).
-- No question shuffling, per-student extensions or accommodations.
+- No per-student extensions or accommodations.
 - Assigned-content progress is read through a definer function that sees
   only assigned items, for students of a class the caller teaches. Nothing
   else of a student's learning is visible to the institution.

@@ -41,7 +41,8 @@ export async function getActivityCalendar(
 }
 
 /**
- * Courses this learner has opened, latest first. Totals count published
+ * Courses this learner follows: the ones they have opened, latest first,
+ * then any not started yet. Totals count published
  * chapters only, so a draft never changes anybody's percentage.
  */
 export async function getCourseProgress(userId: string): Promise<CourseProgress[]> {
@@ -54,7 +55,16 @@ export async function getCourseProgress(userId: string): Promise<CourseProgress[
       chapter: { select: { section: { select: { courseId: true } } } },
     },
   });
-  const courseIds = [...new Set(touched.map((row) => row.chapter.section.courseId))];
+  const enrolled = await prisma.courseEnrollment.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    select: { courseId: true },
+  });
+  const following = new Set(enrolled.map((row) => row.courseId));
+  const opened = touched
+    .map((row) => row.chapter.section.courseId)
+    .filter((id) => following.has(id));
+  const courseIds = [...new Set([...opened, ...following])];
   if (courseIds.length === 0) return [];
 
   const courses = await prisma.course.findMany({

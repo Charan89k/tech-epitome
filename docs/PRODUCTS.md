@@ -35,6 +35,7 @@ from the database on every request, so changing a URL grants nothing. See
 | Submission history, hints, solutions | Live | Solutions are original |
 | Problem provenance and licensed import | Live | `npm run problems:import`; no licensed set has been imported |
 | Courses, chapters, quizzes, notes, highlights | Live | 3 seeded courses with 77 chapters, plus the authored courses below |
+| Course enrolment | Live | Follow or leave a course; progress is kept. Opening a lesson enrols you. Reading never requires it |
 | Course library: search, filters, sorting | Live | Subject, level, chapter difficulty, course length and your own progress, all in the URL. Search reads lesson bodies. Signed-in learners see Recently viewed. No filter by topic or tag, because courses do not have them |
 | Live Visualizer, guided algorithms | Live | 17 algorithms; every frame comes from running the algorithm |
 | Live Visualizer, your own code | Live | Python and JavaScript, traced in your browser |
@@ -61,7 +62,7 @@ from the database on every request, so changing a URL grants nothing. See
 | Invitations, roster import, domain verification | Live | Without email, the inviter gets a one-time link |
 | Classes, assignments, progress | Live | |
 | Question banks, multiple choice and coding | Live | Coding needs Run and Submit |
-| Exams: scheduling, frozen versions, autosave, deadlines, grading, release | Live | |
+| Exams: scheduling, frozen versions, autosave, deadlines, negative marking, shuffling, grading, release | Live | |
 | Exam overview across classes | Live | |
 | Analytics and audit log | Live | |
 | Aptitude practice | Partial | 40 original questions on `/aptitude` and here, shared with Learn. Timed or untimed, per-topic performance. Only 40 questions so far |

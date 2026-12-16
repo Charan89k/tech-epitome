@@ -160,6 +160,9 @@ export const assessmentSettingsSchema = z
     maxAttempts: z.coerce.number().int().min(1).max(10).default(1),
     scorePolicy: z.enum(["BEST", "LATEST"]).default("BEST"),
     showScoreOnSubmit: z.coerce.boolean().default(false),
+    negativeMarkPercent: z.coerce.number().int().min(0).max(100).default(0),
+    shuffleQuestions: z.coerce.boolean().default(false),
+    shuffleOptions: z.coerce.boolean().default(false),
   })
   .refine((s) => !s.opensAt || s.opensAt < s.closesAt, {
     message: "The exam must open before it closes.",
@@ -177,6 +180,8 @@ export const itemSchema = z.object({
 
 /** What a student may store as an answer, checked against the paper. */
 export const choiceValueSchema = z.union([
+  // The student cleared their answer.
+  z.null(),
   z.string().min(1).max(8),
   z.array(z.string().min(1).max(8)).max(8),
 ]);

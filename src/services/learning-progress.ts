@@ -3,6 +3,7 @@ import "server-only";
 import { recordEvent } from "@/lib/analytics";
 import { prisma } from "@/lib/db";
 import { awardAchievements } from "./achievements";
+import { enrollInCourse } from "./enrollment";
 import { ensureReviewItem } from "./review";
 import { touchStudyDay } from "./study-days";
 
@@ -34,7 +35,12 @@ export function clampSeconds(seconds: number): number {
 async function publishedChapter(chapterId: string) {
   const chapter = await prisma.chapter.findUnique({
     where: { id: chapterId },
-    select: { id: true, status: true, keyTakeaways: true },
+    select: {
+      id: true,
+      status: true,
+      keyTakeaways: true,
+      section: { select: { courseId: true } },
+    },
   });
   return chapter?.status === "PUBLISHED" ? chapter : null;
 }
@@ -53,9 +59,13 @@ export async function startChapter(
   userId: string,
   chapterId: string
 ): Promise<boolean> {
-  if (!(await publishedChapter(chapterId))) return false;
+  const chapter = await publishedChapter(chapterId);
+  if (!chapter) return false;
 
   const created = await ensureRow(userId, chapterId);
+  // Only a first visit follows the course, so reopening an old lesson does
+  // not undo a decision to leave it.
+  if (created) await enrollInCourse(userId, chapter.section.courseId);
   if (!created) {
     await prisma.userChapterProgress.updateMany({
       where: { userId, chapterId, status: "NOT_STARTED" },
@@ -84,7 +94,9 @@ export async function completeChapter(
   if (!chapter) return { ok: false, error: "not_found" };
 
   const seconds = clampSeconds(secondsSpent);
-  await ensureRow(userId, chapterId);
+  if (await ensureRow(userId, chapterId)) {
+    await enrollInCourse(userId, chapter.section.courseId);
+  }
 
   // Only one request can win this: the row stops matching once it is set.
   const first = await prisma.userChapterProgress.updateMany({

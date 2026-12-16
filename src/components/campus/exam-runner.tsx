@@ -321,7 +321,7 @@ function ChoiceInput({
 }: {
   question: RunnerQuestion;
   value: unknown;
-  onChange: (value: string | string[]) => void;
+  onChange: (value: string | string[] | null) => void;
 }) {
   const multi = question.type === "MULTI_SELECT";
   const chosen = new Set(
@@ -352,6 +352,12 @@ function ChoiceInput({
           <span className="whitespace-pre-wrap">{o.text}</span>
         </label>
       ))}
+      {/* A radio button cannot be unticked, and a blank can be the better choice. */}
+      {!multi && chosen.size > 0 && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+          Clear answer
+        </Button>
+      )}
     </div>
   );
 }

@@ -406,6 +406,9 @@ export async function getStaffAssessment(
         maxAttempts: a.maxAttempts,
         scorePolicy: a.scorePolicy,
         showScoreOnSubmit: a.showScoreOnSubmit,
+        negativeMarkPercent: a.negativeMarkPercent,
+        shuffleQuestions: a.shuffleQuestions,
+        shuffleOptions: a.shuffleOptions,
       },
       items: items.map((item, index) => {
         const q = questions.find((x) => x.id === item.questionId);

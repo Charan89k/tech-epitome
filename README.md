@@ -179,7 +179,7 @@ with the interval set by how well you actually remembered.
 
 ### 🏆 Achievements & progress
 
-Twelve milestones earned from your own rows — counters are recomputed rather
+Fourteen milestones earned from your own rows — counters are recomputed rather
 than incremented, so nothing can be double-awarded. The dashboard shows what you
 solved, which patterns are weak, your streak, and progress against a weekly
 target you set yourself.
