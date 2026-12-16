@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 import type { Language, Prisma } from "@/generated/prisma/client";
 import type { AttemptFinish } from "@/generated/prisma/enums";
 import {
@@ -157,6 +159,26 @@ export async function gradeAttempt(attemptId: string): Promise<void> {
     }
     await recomputeScore(tx, attemptId);
   });
+}
+
+/**
+ * Grades attempts that closed without the student pressing Submit: time ran
+ * out, or staff closed the exam. Choice answers are scored now; coding
+ * answers run after the response, exactly as they do for a submitted attempt.
+ * Call it once the transaction that finalised them has committed.
+ */
+export async function gradeFinalized(attemptIds: string[]): Promise<void> {
+  if (attemptIds.length === 0) return;
+  for (const id of attemptIds) await gradeAttempt(id);
+  try {
+    after(async () => {
+      for (const id of attemptIds) await autoGradeCoding(id);
+    });
+  } catch {
+    // `after` throws outside a request (a script or a test). The attempts
+    // stay flagged for staff, as they do when code execution is off.
+    console.warn("[campus] no request in scope; coding answers left for staff");
+  }
 }
 
 /**

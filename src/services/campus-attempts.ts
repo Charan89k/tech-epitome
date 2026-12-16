@@ -15,7 +15,7 @@ import { InstitutionError, scopeOf, type MemberContext } from "@/lib/tenancy/con
 import { withTenantScope, type TenantTx } from "@/lib/tenancy/scope";
 
 import type { AnswerKey, PaperQuestion } from "./campus-assessments";
-import { finalizeOpenAttempts, gradeAttempt } from "./campus-grading";
+import { finalizeOpenAttempts, gradeAttempt, gradeFinalized } from "./campus-grading";
 
 /**
  * Assessments, student side: start, autosave, submit, review.
@@ -131,7 +131,7 @@ export async function getStudentAssessment(
       return { a, attempts, maxScore, finalized };
     }
   );
-  for (const attemptId of finalized) await gradeAttempt(attemptId);
+  await gradeFinalized(finalized);
   const fresh = finalized.length
     ? await withTenantScope(scopeOf(ctx), (tx) =>
         tx.assessmentAttempt.findMany({
@@ -203,10 +203,11 @@ function isUniqueViolation(error: unknown): boolean {
  */
 export async function startAttempt(ctx: MemberContext, id: string): Promise<string> {
   await limit(ctx.user.id, "attempt");
+  let finalized: string[] = [];
   try {
-    return await withTenantScope(scopeOf(ctx), async (tx) => {
+    const attemptId = await withTenantScope(scopeOf(ctx), async (tx) => {
       const a = await loadForStudent(tx, ctx, id);
-      await closeExpired(tx, ctx, a);
+      finalized = await closeExpired(tx, ctx, a);
       const mine = await tx.assessmentAttempt.findMany({
         where: { assessmentId: id, userId: ctx.user.id },
         select: { id: true, status: true },
@@ -240,6 +241,9 @@ export async function startAttempt(ctx: MemberContext, id: string): Promise<stri
       });
       return created.id;
     });
+    // An earlier attempt that had timed out was closed on the way in.
+    await gradeFinalized(finalized);
+    return attemptId;
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
     // A concurrent start won the race; hand back its attempt.
@@ -297,7 +301,7 @@ export async function getAttemptPaper(
     const finalized = await closeExpired(tx, ctx, attempt.assessment);
     return { attempt, finalized };
   });
-  for (const id of result.finalized) await gradeAttempt(id);
+  await gradeFinalized(result.finalized);
   const { attempt } = result;
   return {
     attemptId: attempt.id,
