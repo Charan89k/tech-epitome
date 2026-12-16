@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Award,
   Blocks,
   Bookmark,
   Building2,
@@ -77,6 +78,12 @@ export const primaryNav: NavGroup[] = [
         href: "/review",
         icon: Repeat2,
         description: "Recall what you have learned, before you forget it",
+      },
+      {
+        title: "Achievements",
+        href: "/profile",
+        icon: Award,
+        description: "Milestones earned from your own activity, and your public link",
       },
       {
         title: "Community",

@@ -28,6 +28,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { TRACK_LABELS } from "@/lib/tracks";
 import { cn, route } from "@/lib/utils";
 import { findNextIncompleteChapter, getCourse } from "@/services/curriculum";
+import { isEnrolled } from "@/services/enrollment";
+
+import { setEnrollmentAction } from "../../actions";
 
 export async function generateMetadata({
   params,
@@ -57,6 +60,8 @@ export default async function CoursePage({
     user?.id,
     course.track
   );
+
+  const enrolled = user ? await isEnrolled(user.id, course.id) : false;
 
   const percent = course.totalChapters
     ? Math.round((course.completedChapters / course.totalChapters) * 100)
@@ -161,6 +166,13 @@ export default async function CoursePage({
                 Course complete
               </Badge>
             ) : null}
+            {user && (
+              <form action={setEnrollmentAction.bind(null, course.id, !enrolled)}>
+                <Button type="submit" variant="outline">
+                  {enrolled ? "Leave course" : "Enrol"}
+                </Button>
+              </form>
+            )}
             {nextChapter && (
               <p className="min-w-0 truncate text-xs text-muted-foreground">
                 Up next: <span className="text-foreground">{nextChapter.title}</span>

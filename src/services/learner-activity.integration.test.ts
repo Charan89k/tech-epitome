@@ -107,6 +107,7 @@ describe("getCourseProgress", () => {
   });
 
   it("counts published chapters and only this learner's completions", async () => {
+    await prisma.courseEnrollment.create({ data: { userId: learner, courseId } });
     await prisma.userChapterProgress.create({
       data: {
         userId: learner,

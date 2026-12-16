@@ -76,6 +76,15 @@ describe("scoring", () => {
     expect(scoreChoice("b", null, 2)).toBe(0);
   });
 
+  it("takes marks off a wrong choice, never a blank or cleared one", () => {
+    expect(scoreChoice("b", "a", 2, 25)).toBe(-0.5);
+    expect(scoreChoice(["a", "c"], ["a"], 3, 33)).toBe(-0.99);
+    expect(scoreChoice("b", "b", 2, 25)).toBe(2);
+    expect(scoreChoice("b", null, 2, 25)).toBe(0);
+    expect(scoreChoice(["a", "c"], [], 3, 100)).toBe(0);
+    expect(scoreChoice("b", { b: true }, 2, 25)).toBe(0);
+  });
+
   it("scores coding answers in proportion to passed tests", () => {
     expect(scoreCoding(3, 4, 10)).toBe(7.5);
     expect(scoreCoding(0, 0, 10)).toBe(0);

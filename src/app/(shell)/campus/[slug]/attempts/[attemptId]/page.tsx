@@ -55,6 +55,12 @@ export default async function AttemptPage({
           {paper.instructions && (
             <p className="mb-4 text-sm whitespace-pre-wrap">{paper.instructions}</p>
           )}
+          {paper.negativeMarkPercent > 0 && (
+            <p className="mb-4 rounded-md border border-warning/40 p-3 text-sm">
+              A wrong choice loses {paper.negativeMarkPercent}% of that question&apos;s
+              points. A blank answer loses nothing, and you can clear an answer.
+            </p>
+          )}
           <ExamRunner
             slug={ctx.institution.slug}
             attemptId={paper.attemptId}
@@ -256,7 +262,7 @@ function ReviewQuestion({
               min={0}
               max={q.points}
               required
-              defaultValue={effective ?? ""}
+              defaultValue={effective === null ? "" : Math.max(0, effective)}
               className="mt-1"
             />
           </div>

@@ -12,6 +12,7 @@ import {
   startChapter,
   uncompleteChapter,
 } from "@/services/learning-progress";
+import { enrollInCourse, leaveCourse } from "@/services/enrollment";
 import { gradeQuiz, type QuizResult } from "@/services/quiz";
 import { quizSubmissionSchema } from "@/lib/validation/quiz";
 
@@ -24,6 +25,7 @@ import { quizSubmissionSchema } from "@/lib/validation/quiz";
  */
 
 const chapterIdSchema = z.string().min(1).max(64);
+const courseIdSchema = z.string().min(1).max(64);
 const QUIZ_PASS_XP = 15;
 
 export type ActionResult<T = undefined> =
@@ -58,6 +60,20 @@ export async function completeChapterAction(
   revalidatePath("/learn", "layout");
   revalidatePath("/review");
   return { ok: true, data: undefined };
+}
+
+/** Follows or leaves a course. Leaving keeps all progress. */
+export async function setEnrollmentAction(
+  courseId: string,
+  follow: boolean
+): Promise<void> {
+  const user = await requireUserOrThrow();
+  if (!courseIdSchema.safeParse(courseId).success) return;
+  if (follow === true) await enrollInCourse(user.id, courseId);
+  else await leaveCourse(user.id, courseId);
+
+  revalidatePath("/dashboard");
+  revalidatePath("/learn", "layout");
 }
 
 /** Undoes a completion, for a learner who marked the wrong chapter. */

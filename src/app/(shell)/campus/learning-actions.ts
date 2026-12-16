@@ -51,6 +51,7 @@ import {
   removeClassMember,
 } from "@/services/campus-classes";
 import { autoGradeCoding } from "@/services/campus-grading";
+import { awardAchievements } from "@/services/achievements";
 
 /**
  * Campus learning mutations: classes, assignments, question banks,
@@ -255,6 +256,8 @@ function settingsFrom(form: FormData) {
   return assessmentSettingsSchema.safeParse({
     ...raw,
     showScoreOnSubmit: raw.showScoreOnSubmit === "on",
+    shuffleQuestions: raw.shuffleQuestions === "on",
+    shuffleOptions: raw.shuffleOptions === "on",
   });
 }
 
@@ -419,7 +422,10 @@ export async function submitAttemptAction(slug: string, attemptId: string) {
     async (ctx) => {
       const { assessmentId } = await submitAttempt(ctx, id);
       // Coding answers run against hidden tests after the response is sent.
-      after(() => autoGradeCoding(id));
+      after(async () => {
+        await autoGradeCoding(id);
+        await awardAchievements(ctx.user.id);
+      });
       return examPath(ctx.institution.slug, assessmentId);
     },
     "submitted"

@@ -66,6 +66,7 @@ import {
   removeClassMember,
 } from "./campus-classes";
 import { getTeachingQueue } from "./campus-overview";
+import { awardAchievements } from "./achievements";
 import { createInstitution } from "./institutions-platform";
 import { isSolutionHeld } from "./solution-hold";
 
@@ -326,6 +327,9 @@ describe("assessment lifecycle", () => {
       maxAttempts: 1,
       scorePolicy: "BEST",
       showScoreOnSubmit: false,
+      negativeMarkPercent: 0,
+      shuffleQuestions: false,
+      shuffleOptions: false,
     }));
     const f = await ctx("facultyA");
     const bank = await getBank(f, bankId);
@@ -698,6 +702,9 @@ describe("late window and attempt limits", () => {
       maxAttempts: 2,
       scorePolicy: "LATEST",
       showScoreOnSubmit: true,
+      negativeMarkPercent: 0,
+      shuffleQuestions: false,
+      shuffleOptions: false,
     });
     const bank = await getBank(f, bankId);
     const mcq = bank.questions.find((q) => q.type === "MULTIPLE_CHOICE")!;
@@ -744,5 +751,91 @@ describe("late window and attempt limits", () => {
     ).toBe(2);
     // LATEST counts the second, empty attempt.
     expect((await getStudentAssessment(s1, id)).finalScore).toBe(0);
+  });
+});
+
+describe("negative marking and shuffling", () => {
+  it("takes marks off wrong choices only, floors at zero and shuffles per attempt", async () => {
+    const f = await ctx("facultyA");
+    const settings = {
+      title: "Negative",
+      instructions: "",
+      opensAt: null,
+      closesAt: minutes(60),
+      lateUntil: null,
+      latePenaltyPercent: 0,
+      durationMinutes: null,
+      maxAttempts: 3,
+      scorePolicy: "BEST" as const,
+      showScoreOnSubmit: true,
+      negativeMarkPercent: 50,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+    };
+    const { id } = await createAssessment(f, classId, settings);
+    const { id: bank } = await createBank(f, { name: "Negative", description: null });
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      await addQuestion(f, bank, choice({ prompt: `Question ${n}` }));
+    }
+    for (const q of (await getBank(f, bank)).questions) {
+      await addItem(f, id, { questionId: q.id });
+    }
+    await publishAssessment(f, id);
+    // The rules are part of what was published.
+    await rejects(
+      updateAssessment(f, id, { ...settings, negativeMarkPercent: 0 }),
+      "conflict"
+    );
+
+    const s1 = await ctx("s1");
+    const score = async (answers: Record<string, unknown>) => {
+      const attemptId = await startAttempt(s1, id);
+      const paper = await getAttemptPaper(s1, attemptId);
+      expect((await getAttemptPaper(s1, attemptId)).questions).toEqual(paper.questions);
+      let seq = 0;
+      for (const [questionKey, value] of Object.entries(answers)) {
+        seq += 1;
+        await saveAnswer(s1, { attemptId, questionKey, value: "a", seq });
+        seq += 1;
+        await saveAnswer(s1, { attemptId, questionKey, value, seq });
+      }
+      await submitAttempt(s1, attemptId);
+      // A student's review keeps the order they sat; staff see it as written.
+      const mine = await getAttemptReview(s1, attemptId);
+      expect(mine.questions.map((q) => q.key)).toEqual(
+        paper.questions.map((q) => q.key)
+      );
+      const staff = await getAttemptReview(f, attemptId);
+      expect(staff.questions.map((q) => q.key)).toEqual(
+        ["q1", "q2", "q3", "q4", "q5", "q6"]
+      );
+      return {
+        order: paper.questions.map((q) => q.key).join(),
+        score: mine.score,
+      };
+    };
+
+    // Two right (4), one wrong (-1), one answered then cleared (0).
+    const first = await score({ q1: "b", q2: "b", q3: "a", q4: null });
+    expect(first.score).toBe(3);
+    // All wrong: -3 is reported as 0.
+    const second = await score({ q1: "a", q2: "a", q3: "a" });
+    expect(second.score).toBe(0);
+    const third = await score({});
+    expect(new Set([first.order, second.order, third.order]).size).toBeGreaterThan(1);
+  });
+
+  it("awards the exam milestone for a submitted exam, not one the clock closed", async () => {
+    const slugs = async (key: string) => {
+      await awardAchievements(users[key]!.id);
+      const held = await prisma.userAchievement.findMany({
+        where: { userId: users[key]!.id },
+        select: { achievement: { select: { slug: true } } },
+      });
+      return held.map((row) => row.achievement.slug);
+    };
+    expect(await slugs("s1")).toContain("first-assessment");
+    // s2 answered, but their only attempt ran out of time.
+    expect(await slugs("s2")).not.toContain("first-assessment");
   });
 });

@@ -87,6 +87,9 @@ type RuleFields = {
   durationMinutes?: number | null;
   maxAttempts: number;
   scorePolicy: "BEST" | "LATEST";
+  negativeMarkPercent: number;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
 };
 
 function Rules({ a }: { a: RuleFields }) {
@@ -131,6 +134,25 @@ function Rules({ a }: { a: RuleFields }) {
             `, ${a.scorePolicy === "BEST" ? "best" : "latest"} counts`}
         </dd>
       </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Wrong answers</dt>
+        <dd>
+          {a.negativeMarkPercent > 0
+            ? `Lose ${a.negativeMarkPercent}% of the question's points. Blanks lose nothing`
+            : "No marks lost"}
+        </dd>
+      </div>
+      {(a.shuffleQuestions || a.shuffleOptions) && (
+        <div>
+          <dt className="text-xs text-muted-foreground">Order</dt>
+          <dd>
+            {[a.shuffleQuestions && "Questions", a.shuffleOptions && "Options"]
+              .filter(Boolean)
+              .join(" and ")}{" "}
+            shuffled for each attempt
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -404,6 +426,17 @@ async function StaffView({
               {s.showScoreOnSubmit && (
                 <input type="hidden" name="showScoreOnSubmit" value="on" />
               )}
+              <input
+                type="hidden"
+                name="negativeMarkPercent"
+                value={s.negativeMarkPercent}
+              />
+              {s.shuffleQuestions && (
+                <input type="hidden" name="shuffleQuestions" value="on" />
+              )}
+              {s.shuffleOptions && (
+                <input type="hidden" name="shuffleOptions" value="on" />
+              )}
             </>
           )}
           <DateTimeField
@@ -475,6 +508,44 @@ async function StaffView({
                   <option value="LATEST">Latest</option>
                 </NativeSelect>
               </div>
+              <div>
+                <label htmlFor="s-negative" className="text-sm font-medium">
+                  Marks lost for a wrong choice (%)
+                </label>
+                <Input
+                  id="s-negative"
+                  name="negativeMarkPercent"
+                  type="number"
+                  min={0}
+                  max={100}
+                  defaultValue={s.negativeMarkPercent}
+                  aria-describedby="s-negative-hint"
+                  className="mt-1"
+                />
+                <p id="s-negative-hint" className="mt-1 text-xs text-muted-foreground">
+                  25 takes 0.5 off for a wrong answer worth 2 points. Blanks and coding
+                  answers never lose marks.
+                </p>
+              </div>
+              <fieldset className="space-y-2 text-sm sm:col-span-2">
+                <legend className="font-medium">Shuffle for each attempt</legend>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="shuffleQuestions"
+                    defaultChecked={s.shuffleQuestions}
+                  />
+                  Question order
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="shuffleOptions"
+                    defaultChecked={s.shuffleOptions}
+                  />
+                  Option order. Avoid this if an option says &quot;all of the above&quot;.
+                </label>
+              </fieldset>
               <label className="flex items-start gap-2 text-sm sm:col-span-2">
                 <input
                   type="checkbox"

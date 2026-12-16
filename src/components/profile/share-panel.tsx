@@ -48,13 +48,25 @@ export function SharePanel({
             aria-label="Share link"
             onFocus={(e) => e.currentTarget.select()}
           />
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void navigator.clipboard?.writeText(url)}
-          >
-            Copy
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void navigator.clipboard?.writeText(url)}
+            >
+              Copy
+            </Button>
+            {/* Nothing is sent to LinkedIn unless the learner follows this. */}
+            <Button asChild size="sm" variant="outline">
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Share on LinkedIn
+              </a>
+            </Button>
+          </div>
         </div>
       ) : active ? (
         <p>

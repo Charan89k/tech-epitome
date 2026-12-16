@@ -22,6 +22,7 @@ const OWN_ROWS = {
   Submission: (args: FindArgs) => prisma.submission.findMany(args),
   QuizAttempt: (args: FindArgs) => prisma.quizAttempt.findMany(args),
   UserChapterProgress: (args: FindArgs) => prisma.userChapterProgress.findMany(args),
+  CourseEnrollment: (args: FindArgs) => prisma.courseEnrollment.findMany(args),
   UserProblemProgress: (args: FindArgs) => prisma.userProblemProgress.findMany(args),
   UserPatternMastery: (args: FindArgs) => prisma.userPatternMastery.findMany(args),
   ReviewItem: (args: FindArgs) => prisma.reviewItem.findMany(args),

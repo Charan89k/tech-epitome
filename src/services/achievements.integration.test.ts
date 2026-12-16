@@ -105,6 +105,36 @@ describe("awarding", () => {
   });
 });
 
+describe("mock interviews", () => {
+  it("counts an interview only once it has feedback", async () => {
+    const slugs = async () =>
+      (await listAchievements(bob)).filter((a) => a.unlockedAt).map((a) => a.slug);
+    const session = await prisma.interviewSession.create({
+      data: { userId: bob, type: "BEHAVIORAL", status: "COMPLETED", stage: "ENDED" },
+      select: { id: true },
+    });
+    await awardAchievements(bob);
+    expect(await slugs()).toEqual([]);
+
+    await prisma.interviewEvaluation.create({
+      data: {
+        sessionId: session.id,
+        dimensions: [],
+        strengths: [],
+        improvements: [],
+        summary: "Fixture",
+        struggledWith: [],
+      },
+    });
+    await awardAchievements(bob);
+    expect(await slugs()).toEqual(["first-interview"]);
+
+    // Leave bob as the later tests expect: someone who has done nothing.
+    await prisma.interviewSession.delete({ where: { id: session.id } });
+    await prisma.userAchievement.deleteMany({ where: { userId: bob } });
+  });
+});
+
 describe("listing", () => {
   it("shows progress towards the locked ones", async () => {
     const all = await listAchievements(alice);

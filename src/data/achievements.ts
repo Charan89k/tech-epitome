@@ -14,6 +14,8 @@ import type { AchievementKind } from "@/generated/prisma/enums";
  *   PATTERN_MASTERY      patterns at or above the mastery score
  *   COURSE_COMPLETION    courses fully completed
  *   REVIEW_CONSISTENCY   review items cleared on time
+ *   ASSESSMENT_COMPLETED college exams the student submitted themselves
+ *   INTERVIEW_COMPLETED  mock interviews finished and given feedback
  */
 export type AchievementSeed = {
   slug: string;
@@ -146,5 +148,25 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Repeat2",
     xp: 300,
     order: 120,
+  },
+  {
+    slug: "first-assessment",
+    name: "Pens Down",
+    description: "Submitted your first college exam.",
+    kind: "ASSESSMENT_COMPLETED",
+    threshold: 1,
+    icon: "ClipboardCheck",
+    xp: 100,
+    order: 130,
+  },
+  {
+    slug: "first-interview",
+    name: "In the Room",
+    description: "Finished a mock interview and got feedback on it.",
+    kind: "INTERVIEW_COMPLETED",
+    threshold: 1,
+    icon: "MessagesSquare",
+    xp: 150,
+    order: 140,
   },
 ];
