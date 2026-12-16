@@ -89,7 +89,7 @@ export function HighlightCard({
               {subtitle ? ` · ${subtitle}` : ""}
             </Link>
           ) : (
-            <p className="text-xs text-muted-foreground/70">
+            <p className="text-xs text-subtle-foreground">
               {title}
               {subtitle ? ` · ${subtitle}` : ""}
             </p>
@@ -123,14 +123,14 @@ export function HighlightCard({
       </blockquote>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <time dateTime={createdAt} className="text-[0.68rem] text-muted-foreground/70">
+        <time dateTime={createdAt} className="text-[0.68rem] text-subtle-foreground">
           {new Date(createdAt).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
             year: "numeric",
           })}
         </time>
-        <span className="text-[0.68rem] text-muted-foreground/60">
+        <span className="text-[0.68rem] text-subtle-foreground">
           {HIGHLIGHT_COLOR_LABELS[color]}
         </span>
       </div>

@@ -351,7 +351,7 @@ function ProgressCard({
       </div>
       {!signedIn && (
         <p className="text-muted-foreground border-border mt-4 border-t pt-3 text-xs">
-          <Link href="/signup" className="text-brand-300 hover:underline">
+          <Link href="/signup" className="text-brand-300 underline underline-offset-2">
             Create a free account
           </Link>{" "}
           to track what you solve.

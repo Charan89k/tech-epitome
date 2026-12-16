@@ -64,8 +64,10 @@ type WordmarkProps = {
 export function Wordmark({ className, responsive = false }: WordmarkProps) {
   return (
     <span
+      // The lockup's sr-only label names the brand once; this is the visual.
+      aria-hidden="true"
       className={cn(
-        "font-semibold tracking-tight select-none",
+        "font-semibold tracking-tight whitespace-nowrap select-none",
         responsive && "hidden sm:inline",
         className
       )}

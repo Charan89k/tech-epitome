@@ -16,6 +16,7 @@ import { CodeBlock } from "@/components/learning/code-block";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { LLDWorkspace } from "@/components/lld/lld-workspace";
 import { Pane } from "@/components/system-design/pane";
+import { WorkspaceTheme } from "@/components/common/workspace-theme";
 import { TutorLauncher } from "@/components/tutor/tutor-launcher";
 import { Button } from "@/components/ui/button";
 import { canAccess, FEATURES } from "@/lib/auth/access";
@@ -142,7 +143,7 @@ export default async function LLDExercisePage({
               <h2 id="entities" className="text-sm font-semibold">
                 Things the brief expects to exist
               </h2>
-              <p className="text-muted-foreground/70 mt-1 text-xs">
+              <p className="text-subtle-foreground mt-1 text-xs">
                 Candidates, not a design. How they relate is yours to decide.
               </p>
               <dl className="border-border bg-muted/20 mt-2 divide-y divide-[var(--border)] overflow-hidden rounded-lg border">
@@ -193,9 +194,11 @@ export default async function LLDExercisePage({
           )}
         </Pane>
 
-        {/* Workspace */}
+        {/* Workspace: dark unless the person chose light, like the code editor. */}
+        <WorkspaceTheme className="flex min-w-0 flex-col">
         <Pane
           as="h2"
+          className="flex-1"
           label="Your design"
           icon={PenTool}
           actions={
@@ -230,6 +233,7 @@ export default async function LLDExercisePage({
             </div>
           )}
         </Pane>
+        </WorkspaceTheme>
       </div>
 
       {/* Reference — withheld by the service until submission. */}

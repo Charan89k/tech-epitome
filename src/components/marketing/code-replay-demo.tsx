@@ -171,7 +171,12 @@ export function CodeReplayDemo({ className }: { className?: string }) {
 
       <div className="grid md:grid-cols-[1.35fr_1fr]">
         {/* Code */}
-        <div className="overflow-x-auto border-b border-border py-3 font-mono text-[0.72rem] leading-6 md:border-r md:border-b-0">
+        <div
+          className="overflow-x-auto border-b border-border py-3 font-mono text-[0.72rem] leading-6 md:border-r md:border-b-0"
+          tabIndex={0}
+          role="region"
+          aria-label="Example code"
+        >
           {CODE.map((text, i) => {
             const current = i + 1 === frame.line;
             return (
@@ -182,7 +187,7 @@ export function CodeReplayDemo({ className }: { className?: string }) {
                   current ? "border-brand-500 bg-brand-500/10" : "border-transparent"
                 )}
               >
-                <span className="w-8 shrink-0 pr-3 text-right text-muted-foreground/60 tabular-nums select-none">
+                <span className="w-8 shrink-0 pr-3 text-right text-subtle-foreground tabular-nums select-none">
                   {i + 1}
                 </span>
                 <code
@@ -225,7 +230,7 @@ export function CodeReplayDemo({ className }: { className?: string }) {
                     >
                       {value}
                     </div>
-                    <span className="mt-1 font-mono text-[0.6rem] text-muted-foreground/60 tabular-nums">
+                    <span className="mt-1 font-mono text-[0.6rem] text-subtle-foreground tabular-nums">
                       {i}
                     </span>
                     <div className="flex h-4 items-start gap-1 font-mono text-[0.6rem] leading-none">

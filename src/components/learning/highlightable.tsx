@@ -404,7 +404,7 @@ export function Highlightable({
 
       {/* Stale anchors are reported, never painted over the wrong text. */}
       {staleCount > 0 && (
-        <p className="text-muted-foreground/70 mt-4 text-xs">
+        <p className="text-subtle-foreground mt-4 text-xs">
           {staleCount === 1
             ? "1 highlight could not be shown because this page changed since you made it."
             : `${staleCount} highlights could not be shown because this page changed since you made them.`}{" "}

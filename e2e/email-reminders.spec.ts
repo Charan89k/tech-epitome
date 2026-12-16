@@ -22,7 +22,7 @@ import { finishSignup } from "./helpers";
  * thing the product would rely on to answer "did we mail them?".
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 const CHAPTER_URL =
   "/learn/dsa/dsa-foundations/complexity-analysis/why-complexity-matters";
 

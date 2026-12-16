@@ -70,7 +70,7 @@ export default async function AdminAuditPage() {
                   <td className="px-4 py-2.5">
                     <p className="text-sm">{row.summary}</p>
                     {row.entityId && (
-                      <p className="text-muted-foreground/60 mt-0.5 font-mono text-[0.65rem]">
+                      <p className="text-subtle-foreground mt-0.5 font-mono text-[0.65rem]">
                         {row.entity} · {row.entityId}
                       </p>
                     )}

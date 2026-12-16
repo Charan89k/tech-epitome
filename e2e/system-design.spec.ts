@@ -14,7 +14,7 @@ import { finishSignup } from "./helpers";
  * checked as "not in the DOM".
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 const LESSON_URL =
   "/learn/system-design/system-design-foundations/foundations/what-scale-actually-means";

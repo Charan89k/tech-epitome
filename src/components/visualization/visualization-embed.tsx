@@ -15,7 +15,18 @@ import { getVisualization } from "./registry";
  */
 const VisualizationPlayer = dynamic(
   () => import("./visualization-player").then((m) => m.VisualizationPlayer),
-  { ssr: false, loading: () => <Skeleton className="h-96 w-full rounded-xl" /> }
+  {
+    ssr: false,
+    // The player is a separate bundle; say so rather than showing an empty box.
+    loading: () => (
+      <div role="status" className="relative h-96 w-full">
+        <Skeleton className="absolute inset-0 rounded-xl" />
+        <p className="relative flex h-full items-center justify-center text-sm text-muted-foreground">
+          Loading the visualizer…
+        </p>
+      </div>
+    ),
+  }
 );
 
 export function VisualizationEmbed({

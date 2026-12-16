@@ -17,7 +17,7 @@ import { finishSignup } from "./helpers";
  * nothing would pass for the wrong reason.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 const CHAPTER_URL =
   "/learn/dsa/dsa-foundations/complexity-analysis/why-complexity-matters";
 const PROBLEM_URL = "/problems/running-altitude";

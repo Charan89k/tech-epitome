@@ -12,7 +12,7 @@ function uniqueEmail(tag: string): string {
   return `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 10_000)}@techepitome.test`;
 }
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 test("a visitor can sign up, and lands in onboarding first", async ({ page }) => {
   await page.goto("/signup");

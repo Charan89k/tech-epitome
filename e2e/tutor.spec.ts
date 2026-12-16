@@ -22,7 +22,7 @@ import { finishSignup } from "./helpers";
  * session is the one thing a test still has to earn honestly.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 function uniqueEmail(tag: string): string {
   return `e2e-tutor-${tag}-${Date.now()}-${Math.floor(Math.random() * 10_000)}@techepitome.test`;

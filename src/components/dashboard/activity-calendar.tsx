@@ -81,7 +81,7 @@ export function ActivityCalendarPanel({ calendar }: { calendar: ActivityCalendar
         ))}
         <span className="ml-1">More</span>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground/80">
+      <p className="mt-2 text-xs text-subtle-foreground">
         Days are UTC. Darker means more problems solved and chapters completed that day.
       </p>
     </Panel>

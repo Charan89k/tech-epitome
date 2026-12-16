@@ -13,7 +13,7 @@ import { closeDb, joinTestCollege, makeAdmin, makeReviewsDue, reviewItemsFor } f
  * Everything it shows is created through the real UI by a real account.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 const SHOTS = "docs/screenshots";
 const CHAPTER_URL =
   "/learn/dsa/dsa-foundations/complexity-analysis/why-complexity-matters";

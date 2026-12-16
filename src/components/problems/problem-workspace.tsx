@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useState,
-  useSyncExternalStore,
   useTransition,
 } from "react";
 import dynamic from "next/dynamic";
@@ -18,12 +17,12 @@ import {
   RotateCcw,
   Send,
 } from "lucide-react";
-import { useTheme } from "next-themes";
 // react-resizable-panels v4 renamed PanelGroup -> Group and
 // PanelResizeHandle -> Separator, and `direction` -> `orientation`.
 import { Group, Panel, Separator } from "react-resizable-panels";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useWorkspaceDark } from "@/hooks/use-workspace-dark";
 
 import { runCodeAction, submitCodeAction } from "@/app/(shell)/problems/actions";
 import {
@@ -115,8 +114,6 @@ type Props = {
   likelyMobile?: boolean;
 };
 
-const subscribeToNothing = () => () => {};
-
 function draftKey(slug: string, language: Language) {
   return `tech-epitome:draft:${slug}:${language}`;
 }
@@ -180,13 +177,7 @@ export function ProblemWorkspace({
 
   // Dark unless the person chose light themselves. A light operating system
   // setting is not that choice. The server cannot know, so it renders dark.
-  const { theme } = useTheme();
-  const hydrated = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  );
-  const editorTheme = hydrated && theme === "light" ? "light" : "dark";
+  const editorTheme = useWorkspaceDark() ? "dark" : "light";
 
   // Custom input: one test case the learner writes, in the same format as
   // the samples, run through the problem's own harness. Seeded with the
@@ -496,7 +487,7 @@ export function ProblemWorkspace({
           theme={editorTheme}
         />
       </div>
-      <p className="border-t border-border px-3 py-1.5 text-[0.65rem] text-muted-foreground/70">
+      <p className="border-t border-border px-3 py-1.5 text-[0.65rem] text-subtle-foreground">
         Tab moves focus out of the editor. Press Ctrl+M to let Tab indent instead.
         Ctrl+Enter runs. Ctrl+Shift+Enter submits.
       </p>

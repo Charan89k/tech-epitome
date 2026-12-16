@@ -190,12 +190,12 @@ export function NewInterviewForm() {
       <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
         {MACHINES[type].blurb}
       </p>
-      <p className="text-muted-foreground/70 mt-1.5 text-xs">
+      <p className="text-subtle-foreground mt-1.5 text-xs">
         The brief is chosen for you, as it would be in a real interview.
       </p>
 
       {usesDifficulty && missing.length > 0 && (
-        <p className="text-muted-foreground/70 mt-1.5 text-xs">
+        <p className="text-subtle-foreground mt-1.5 text-xs">
           No{" "}
           {missing.map((level) => DIFFICULTY_LABEL[level].toLowerCase()).join(" or ")}{" "}
           {MACHINES[type].label.toLowerCase()} brief has been published yet, so

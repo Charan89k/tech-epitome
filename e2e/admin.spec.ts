@@ -17,7 +17,7 @@ import { finishSignup } from "./helpers";
  * staff screen and a mutation landing with no record of who made it.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 function uniqueEmail(tag: string): string {
   return `e2e-admin-${tag}-${Date.now()}-${Math.floor(Math.random() * 10_000)}@techepitome.test`;

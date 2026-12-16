@@ -45,7 +45,7 @@ export function BeforeAfterCard({
 
         <div className="flex justify-center py-0.5">
           <ArrowDown
-            className="text-muted-foreground/60 size-4"
+            className="text-subtle-foreground size-4"
             aria-hidden="true"
           />
         </div>

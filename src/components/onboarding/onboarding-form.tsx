@@ -201,7 +201,7 @@ export function OnboardingForm({
           {skipping && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
           Skip
         </Button>
-        <p className="w-full text-xs text-muted-foreground/70 sm:ml-auto sm:w-auto">
+        <p className="w-full text-xs text-subtle-foreground sm:ml-auto sm:w-auto">
           You can change any of this later in settings.
         </p>
       </div>

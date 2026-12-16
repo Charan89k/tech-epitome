@@ -12,7 +12,7 @@ import { finishSignup } from "./helpers";
  * steps have to work together, and no unit test can tell you that they do.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 function uniqueEmail(tag: string): string {
   return `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 10_000)}@techepitome.test`;

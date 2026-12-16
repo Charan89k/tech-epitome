@@ -13,10 +13,10 @@ A slice is done when its backend, interface, persistence, permissions, error sta
 | 2.1 | Account export and deletion | None | Export holds only the owner's data, with no secrets. Deletion needs re-authentication and protects college records. Browser journey passes | Done |
 | 3.1 | CMS review separation | None | An author cannot approve their own revision. Permission tests. A dedicated reviewer role is still to come | Done |
 | 3.2 | DSA chapters: trees, heaps, graphs, sorting, greedy, dynamic programming | 3.1 preferred | Original, examples run in tests, knowledge checks, practice links | Done |
-| 1.2 | Learn dashboard and information architecture | 1.1 | Real data only; daily, contests, activity calendar; responsive | Dashboard done. Navigation unchanged |
+| 1.2 | Learn dashboard and information architecture | 1.1 | Real data only; daily, contests, activity calendar; responsive | Dashboard done. Navigation regrouped into Overview, Learn, Practice, Notes and revision (2026-12-16) |
 | 1.3 | Campus shell: role navigation and dashboards | None | Distinct student, faculty, officer and admin views; dense tables | College page done. Campus navigation and home unchanged |
-| 1.4 | Coding workspace dark by default, shortcuts, full-screen | None | Keyboard accessible; editor space preserved | Done on problems. LLD and system design workspaces unchanged |
-| 1.5 | Visualizer as a laboratory, new modules | None | Queues, hash tables, MST; explanations per step | Three modules done. Layout unchanged |
+| 1.4 | Coding workspace dark by default, shortcuts, full-screen | None | Keyboard accessible; editor space preserved | Done on problems, and the system design and class design canvases follow the same rule (2026-12-16) |
+| 1.5 | Visualizer as a laboratory, new modules | None | Queues, hash tables, MST; explanations per step | Three modules done, with a labelled loading state. Layout otherwise unchanged |
 | 3.3 | Library: tags, topics, body search, recently viewed | 3.1 | Filters only over real metadata | Body search and recently viewed done. Tags and topics not started |
 | 4.1 | SQL playground, in the browser | None | Isolated by design; resets; exercises tracked | Done, with ticks per browser only |
 | 5.1 | Aptitude in the database, public, timed, analytics | 3.1 | Authoring screen; provenance; weak topics | Done. 40 questions, so content still to grow |
@@ -35,7 +35,7 @@ A slice is done when its backend, interface, persistence, permissions, error sta
 | 7.5 | Recruiter portal | Identity and data-boundary design | No unauthorized access; tenant tests | Planned |
 | 8.1 | Campus notifications | None | In-app works now; email needs a provider | Planned |
 | 8.2 | Admin: abuse reports, feature and health views | 5.4 | Permission tests | Planned |
-| 9.1 | Accessibility scan in tests | None | No serious findings on key pages | Planned |
+| 9.1 | Accessibility scan in tests | None | No serious findings on key pages | Done: axe on 18 public and 4 signed-in pages, both themes (2026-12-16) |
 
 ## Blocked on the owner
 

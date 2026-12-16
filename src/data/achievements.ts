@@ -31,7 +31,7 @@ export type AchievementSeed = {
 export const ACHIEVEMENTS: AchievementSeed[] = [
   {
     slug: "first-problem",
-    name: "First Forge",
+    name: "First Solve",
     description: "Solved your first problem.",
     kind: "PROBLEMS_SOLVED",
     threshold: 1,

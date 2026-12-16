@@ -387,7 +387,7 @@ export function TutorPanel({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <p className="text-muted-foreground/70 text-[0.65rem]">
+          <p className="text-subtle-foreground text-[0.65rem]">
             {tutor.streaming ? (
               <span className="flex items-center gap-1">
                 <Loader2 className="size-3 animate-spin" aria-hidden="true" />

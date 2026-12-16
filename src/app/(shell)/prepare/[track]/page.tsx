@@ -50,7 +50,7 @@ function Attribution({ provenance }: { provenance: Provenance }) {
         : "low confidence";
 
   return (
-    <p className="text-muted-foreground/70 mt-1.5 text-[0.65rem]">
+    <p className="text-subtle-foreground mt-1.5 text-[0.65rem]">
       {provenance.sourceUrl ? (
         <a
           href={provenance.sourceUrl}

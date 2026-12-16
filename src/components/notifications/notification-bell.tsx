@@ -172,7 +172,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
                         </p>
                         <time
                           dateTime={item.createdAt.toISOString()}
-                          className="text-muted-foreground/60 mt-1 block text-[0.65rem]"
+                          className="text-subtle-foreground mt-1 block text-[0.65rem]"
                         >
                           {item.createdAt.toLocaleDateString()}
                         </time>

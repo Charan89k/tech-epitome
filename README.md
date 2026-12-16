@@ -102,8 +102,8 @@ is never run on the web server.
 
 ## Screenshots
 
-Captured from the running app in October 2026. The Learn pages have since moved
-to a warmer reading design.
+Captured from the running app in December 2026. The animated demo below is from
+October and predates the current Learn design.
 
 <table>
 <tr>
@@ -170,8 +170,8 @@ outside production and must never be used on a real deployment.
 
 | Account | Email | Password |
 |---|---|---|
-| Admin | `admin@techepitome.local` | `forge-admin-dev` |
-| Learner | `demo@techepitome.local` | `forge-demo-dev` |
+| Admin | `admin@techepitome.local` | `epitome-admin-dev` |
+| Learner | `demo@techepitome.local` | `epitome-demo-dev` |
 
 The original courses are published by a separate step:
 `npm run courses:author`.

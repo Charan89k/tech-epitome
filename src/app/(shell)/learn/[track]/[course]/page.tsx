@@ -321,7 +321,7 @@ export default async function CoursePage({
                     href={`#section-${section.slug}`}
                     className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
                   >
-                    <span className="font-mono text-[0.65rem] text-muted-foreground/70 tabular-nums">
+                    <span className="font-mono text-[0.65rem] text-subtle-foreground tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{section.title}</span>

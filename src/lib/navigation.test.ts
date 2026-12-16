@@ -72,6 +72,25 @@ describe("navForViewer", () => {
     );
   });
 
+  it("groups Learn as overview, courses, practice, then notes and revision", () => {
+    const groups = navForViewer({ role: "USER" });
+    expect(groups.map((g) => g.label)).toEqual([
+      "Overview",
+      "Learn",
+      "Practice",
+      "Notes and revision",
+    ]);
+    const revision = groups.find((g) => g.label === "Notes and revision");
+    expect(revision?.items.map((item) => item.href)).toEqual([
+      "/review",
+      "/dashboard/notes",
+      "/dashboard/highlights",
+      "/dashboard/bookmarks",
+    ]);
+    const overview = groups.find((g) => g.label === "Overview");
+    expect(overview?.items.map((item) => item.href)).toContain("/profile");
+  });
+
   it("decides the product from the path", () => {
     expect(productForPath("/campus/college")).toBe("campus");
     expect(productForPath("/interviews/abc")).toBe("campus");

@@ -271,7 +271,11 @@ export function VisualizationPlayer({
             {/* Scrolls horizontally rather than widening the page:
                 pseudocode must keep its indentation, so the lines cannot
                 wrap. */}
-            <ol className="max-w-full space-y-0.5 overflow-x-auto">
+            <ol
+              className="max-w-full space-y-0.5 overflow-x-auto"
+              tabIndex={0}
+              aria-label="Pseudocode"
+            >
               {visualization.pseudocode.map((line, lineIndex) => (
                 <li
                   key={lineIndex}
@@ -279,7 +283,7 @@ export function VisualizationPlayer({
                     "w-max min-w-full rounded px-1.5 py-0.5 font-mono text-[0.68rem] leading-snug whitespace-pre",
                     lineIndex === current.line
                       ? "bg-brand-500/15 text-brand-200"
-                      : "text-muted-foreground/70"
+                      : "text-subtle-foreground"
                   )}
                 >
                   {line}
@@ -379,7 +383,7 @@ export function VisualizationPlayer({
       </footer>
 
       {reducedMotion && (
-        <p className="text-muted-foreground/70 border-border border-t px-4 py-2 text-[0.68rem]">
+        <p className="text-subtle-foreground border-border border-t px-4 py-2 text-[0.68rem]">
           Reduced motion is on, so playback does not start automatically. Step
           through with the arrows or the slider.
         </p>
