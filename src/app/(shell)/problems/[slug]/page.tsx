@@ -32,6 +32,7 @@ import { route } from "@/lib/utils";
 import { listHighlightsFor } from "@/services/highlights";
 import { getNoteFor, isBookmarked } from "@/services/library";
 import { getProblem } from "@/services/problems";
+import { isSolutionHeld } from "@/services/solution-hold";
 import type { ContentBlock } from "@/types/content";
 
 export async function generateMetadata({
@@ -68,20 +69,24 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
   // The gate is applied to the query result, before it is serialised, so the
   // withheld approaches never reach the client at all.
   const canSeeAllApproaches = canAccess(user, FEATURES.SOLUTIONS);
-  const solutionRows = await prisma.solution.findMany({
-    where: { problem: { slug } },
-    orderBy: { order: "asc" },
-    select: {
-      title: true,
-      intuition: true,
-      approach: true,
-      code: true,
-      timeComplexity: true,
-      spaceComplexity: true,
-      edgeCases: true,
-      commonMistakes: true,
-    },
-  });
+  // Nothing is even read while a live contest or open exam is scoring this problem.
+  const solutionHeld = await isSolutionHeld(problem);
+  const solutionRows = solutionHeld
+    ? []
+    : await prisma.solution.findMany({
+        where: { problem: { slug } },
+        orderBy: { order: "asc" },
+        select: {
+          title: true,
+          intuition: true,
+          approach: true,
+          code: true,
+          timeComplexity: true,
+          spaceComplexity: true,
+          edgeCases: true,
+          commonMistakes: true,
+        },
+      });
 
   // Solutions are authored worst-to-best, so the last one is the optimal.
   const visibleRows = canSeeAllApproaches ? solutionRows : solutionRows.slice(-1);
@@ -260,13 +265,28 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
 
       <Separator />
 
-      <SolutionPanel
-        slug={problem.slug}
-        solutions={solutions}
-        alreadyViewed={problem.progress.solutionViewed}
-        signedIn={Boolean(user)}
-        withheldApproaches={withheldApproaches}
-      />
+      {solutionHeld ? (
+        <section
+          aria-labelledby="solution"
+          className="rounded-lg border border-border bg-card p-5 text-center"
+        >
+          <h2 id="solution" className="text-sm font-semibold">
+            Solution hidden for now
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            This problem is part of a contest or exam that is still running. The
+            solution comes back when it ends.
+          </p>
+        </section>
+      ) : (
+        <SolutionPanel
+          slug={problem.slug}
+          solutions={solutions}
+          alreadyViewed={problem.progress.solutionViewed}
+          signedIn={Boolean(user)}
+          withheldApproaches={withheldApproaches}
+        />
+      )}
 
       {(problem.expectedTime || problem.expectedSpace) && (
         <section

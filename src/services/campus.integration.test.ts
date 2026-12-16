@@ -4,8 +4,33 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 // built from known users and never decode a cookie.
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 
+// Work the services defer until after the response, held until a test runs it.
+const deferred = vi.hoisted(() => [] as (() => Promise<void>)[]);
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (work: () => Promise<void>) => {
+    deferred.push(work);
+  },
+}));
+
+// Coding answers pass every test here; real execution is covered elsewhere.
+vi.mock("./submissions", () => ({
+  runAgainstAllTests: vi.fn(async () => ({
+    result: {
+      status: "ACCEPTED",
+      passed: 1,
+      total: 1,
+      executionTimeMs: 1,
+      memoryKb: null,
+      results: [],
+    },
+    executor: { name: "fake", sandboxed: true },
+  })),
+}));
+
 import { bankQuestionSchema } from "@/lib/campus/schemas";
 import { prisma } from "@/lib/db";
+import { resetEnvForTests } from "@/lib/env";
 import { resolveMemberContext, type MemberContext } from "@/lib/tenancy/context";
 import { withTenantScope, type TenantTx } from "@/lib/tenancy/scope";
 
@@ -42,6 +67,7 @@ import {
 } from "./campus-classes";
 import { getTeachingQueue } from "./campus-overview";
 import { createInstitution } from "./institutions-platform";
+import { isSolutionHeld } from "./solution-hold";
 
 /**
  * Campus learning end to end at the service layer, against the real
@@ -375,10 +401,15 @@ describe("assessment lifecycle", () => {
       )
     ).rejects.toThrow();
 
+    const problem = { id: problemId, slug: problemSlug };
+    expect(await isSolutionHeld(problem)).toBe(false);
     await prisma.assessment.update({
       where: { id: examId },
       data: { opensAt: minutes(-1) },
     });
+    // While it is open, nobody can read its coding problem's solution.
+    expect(await isSolutionHeld(problem)).toBe(true);
+    expect(await isSolutionHeld({ id: "other", slug: `other-${S}` })).toBe(false);
   });
 
   it("starts exactly one attempt under concurrent clicks", async () => {
@@ -489,6 +520,12 @@ describe("assessment lifecycle", () => {
       value: "b",
       seq: 1,
     });
+    await saveAnswer(s2, {
+      attemptId: attemptS2,
+      questionKey: "q3",
+      value: { language: "PYTHON", code: "print(int(input())*2)" },
+      seq: 1,
+    });
     // The time limit passes while the student is disconnected.
     await prisma.assessmentAttempt.update({
       where: { id: attemptS2 },
@@ -512,6 +549,7 @@ describe("assessment lifecycle", () => {
       )
     ).rejects.toThrow();
 
+    deferred.length = 0;
     const rows = await listSubmissions(await ctx("facultyA"), examId);
     expect(rows.find((r) => r.attemptId === attemptS2)?.status).toBe("SUBMITTED");
     const after = await prisma.assessmentAttempt.findUniqueOrThrow({
@@ -519,6 +557,23 @@ describe("assessment lifecycle", () => {
     });
     expect(after.finish).toBe("TIME_EXPIRED");
     expect(after.score).toBe(2);
+    expect(after.needsGrading).toBe(true);
+
+    // Its coding answer is graded after the response, as if submitted.
+    vi.stubEnv("CODE_EXECUTION_ENABLED", "true");
+    resetEnvForTests();
+    try {
+      expect(deferred).toHaveLength(1);
+      for (const work of deferred.splice(0)) await work();
+    } finally {
+      vi.unstubAllEnvs();
+      resetEnvForTests();
+    }
+    const graded = await prisma.assessmentAttempt.findUniqueOrThrow({
+      where: { id: attemptS2 },
+    });
+    expect(graded.needsGrading).toBe(false);
+    expect(graded.score).toBe(7);
   });
 
   it("does not let a student change their own score", async () => {
@@ -599,6 +654,7 @@ describe("assessment lifecycle", () => {
     await rejects(unpublishAssessment(f, examId), "conflict");
     await closeAssessment(f, examId);
     await releaseResults(f, examId);
+    expect(await isSolutionHeld({ id: problemId, slug: problemSlug })).toBe(false);
 
     const review = await getAttemptReview(await ctx("s1"), attemptS1);
     expect(review.showKey).toBe(true);

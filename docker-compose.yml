@@ -22,7 +22,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - tech-epitome-pgdata:/var/lib/postgresql/data
+      # PostgreSQL 18 images keep data in a versioned subdirectory and refuse
+      # to start if anything is mounted at /var/lib/postgresql/data.
+      - tech-epitome-pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U techepitome -d techepitome"]
       interval: 5s

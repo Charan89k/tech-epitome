@@ -14,7 +14,7 @@ import {
 import { withTenantScope, type TenantTx } from "@/lib/tenancy/scope";
 
 import { assertTeaches } from "./campus-classes";
-import { finalizeOpenAttempts, gradeAttempt, recomputeScore } from "./campus-grading";
+import { finalizeOpenAttempts, gradeFinalized, recomputeScore } from "./campus-grading";
 import { writeAudit } from "./institutions";
 
 /**
@@ -568,7 +568,7 @@ export async function closeAssessment(ctx: MemberContext, id: string): Promise<v
     });
     return ids;
   });
-  for (const attemptId of finalized) await gradeAttempt(attemptId);
+  await gradeFinalized(finalized);
 }
 
 export async function archiveAssessment(
@@ -666,7 +666,7 @@ export async function listSubmissions(
     });
     return { rows, finalized };
   });
-  for (const attemptId of finalized) await gradeAttempt(attemptId);
+  await gradeFinalized(finalized);
   return rows.map(({ id: attemptId, user, ...r }) => ({
     attemptId,
     student: user,
