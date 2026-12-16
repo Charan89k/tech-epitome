@@ -7,7 +7,7 @@ import { expect, type Page } from "@playwright/test";
  * Everything here drives the real UI.
  */
 
-export const PASSWORD = "forge-e2e-password";
+export const PASSWORD = "epitome-e2e-password";
 
 /**
  * Finishes a signup that has just been submitted.

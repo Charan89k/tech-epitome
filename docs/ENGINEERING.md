@@ -162,8 +162,8 @@ Seeded accounts (change these before any deploy — they are set in `.env`):
 
 | Account | Email | Password | Role |
 |---|---|---|---|
-| Admin | `admin@techepitome.local` | `forge-admin-dev` | ADMIN |
-| Demo | `demo@techepitome.local` | `forge-demo-dev` | USER |
+| Admin | `admin@techepitome.local` | `epitome-admin-dev` | ADMIN |
+| Demo | `demo@techepitome.local` | `epitome-demo-dev` | USER |
 
 ### Without Docker
 

@@ -47,7 +47,7 @@ export function RouteError({
             Try again
           </Button>
           {error.digest && (
-            <p className="text-muted-foreground/70 font-mono text-xs">
+            <p className="text-subtle-foreground font-mono text-xs">
               reference: {error.digest}
             </p>
           )}

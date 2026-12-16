@@ -67,9 +67,17 @@ const MENU_ICON: Record<string, LucideIcon> = {
   Teaching: Presentation,
   Placement: BriefcaseBusiness,
   Library: Library,
+  "Notes and revision": Library,
 };
 
-const HEADER_GROUPS = ["Practice", "Learn", "Teaching", "Placement", "Library"];
+const HEADER_GROUPS = [
+  "Learn",
+  "Practice",
+  "Notes and revision",
+  "Teaching",
+  "Placement",
+  "Library",
+];
 
 type Props = {
   user:

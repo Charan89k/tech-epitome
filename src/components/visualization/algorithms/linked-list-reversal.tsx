@@ -175,7 +175,7 @@ function Arrow({ direction }: { direction: "right" | "left" | "null" | "other" }
     <span
       className={cn(
         "px-1.5 font-mono text-sm",
-        direction === "left" ? "text-brand-400" : "text-muted-foreground/60"
+        direction === "left" ? "text-brand-400" : "text-subtle-foreground"
       )}
       aria-label={direction === "left" ? "points backwards" : "points forwards"}
     >

@@ -38,7 +38,7 @@ export default function GlobalError({
         }
       />
       {error.digest && (
-        <p className="text-muted-foreground/60 pb-8 text-center font-mono text-xs">
+        <p className="text-subtle-foreground pb-8 text-center font-mono text-xs">
           reference: {error.digest}
         </p>
       )}

@@ -39,7 +39,7 @@ async function Performance({ userId, basePath }: { userId: string; basePath: str
           >
             <Link
               href={route(`${basePath}?topic=${row.topic}`)}
-              className="font-medium text-info transition-colors hover:text-brand-300"
+              className="font-medium text-info underline underline-offset-2 transition-colors hover:text-brand-300"
             >
               {row.title}
             </Link>
@@ -153,7 +153,7 @@ export async function AptitudePractice({
         <Performance userId={userId} basePath={basePath} />
       ) : (
         <p className="mt-8 text-sm text-muted-foreground">
-          <Link href="/login" className="text-info hover:text-brand-300">
+          <Link href="/login" className="text-info underline underline-offset-2 hover:text-brand-300">
             Sign in
           </Link>{" "}
           to keep your scores and see your weak topics.

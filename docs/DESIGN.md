@@ -144,9 +144,21 @@ IBM Plex Sans for UI, body and display (`font-sans`; `.display` is weight 600,
 ## Rules
 
 - Do keep indigo as the only action colour; cyan (`text-info`) is for links in lists.
+- Don't fade text with opacity (`text-muted-foreground/60` and the like): it drops below
+  4.5:1. Use `text-subtle-foreground` for meta text.
+- Underline links that sit inside a sentence; colour alone does not mark a link.
+- Workspaces (problem editor, system design and class design canvases) are dark unless
+  the person chose light: `useWorkspaceDark`, or wrap a pane in `WorkspaceTheme`.
+- A scroll container with no focusable content gets `tabIndex={0}` and a name, so a
+  keyboard can scroll it. Never put a link or button inside a `<summary>`.
+- A control named by `aria-label` must contain its visible text (WCAG 2.5.3); prefer
+  naming it by its content plus an `sr-only` span.
+- `e2e/accessibility.spec.ts` runs axe on key pages in both themes and fails on serious
+  or critical findings. Add new top-level pages to it.
 - Don't append `→` to links or buttons; underline text links instead.
 - Navigation comes from `navForViewer(viewer)` in `src/lib/navigation.ts`; staff
-  links are listed for admins only. Pages still enforce access themselves.
+  links are listed for admins only. Pages still enforce access themselves. Learn is
+  grouped Overview, Learn, Practice, Notes and revision; Campus by role.
 - Do keep visualization colours inside diagrams.
 - Don't put difficulty in filled pills.
 - Don't introduce pricing, upgrade, premium or paywall language. Tech Epitome is free.

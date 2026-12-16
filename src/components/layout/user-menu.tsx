@@ -42,7 +42,6 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
           variant="ghost"
           size="icon"
           className="size-9 rounded-full"
-          aria-label="Account menu"
         >
           <Avatar className="size-8">
             {user.image && (
@@ -52,6 +51,9 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
               {initials(user.name, user.email)}
             </AvatarFallback>
           </Avatar>
+          {/* Named by its content, so the visible initials are part of the
+              name and voice control users can say what they see (WCAG 2.5.3). */}
+          <span className="sr-only">Account menu</span>
         </Button>
       </DropdownMenuTrigger>
 

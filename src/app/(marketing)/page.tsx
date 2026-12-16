@@ -33,7 +33,8 @@ import { site } from "@/lib/site";
 import { cn, route } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.tagline}`,
+  // Absolute, or the root template appends the name a second time.
+  title: { absolute: `${site.name} — ${site.tagline}` },
   description: site.description,
   alternates: { canonical: "/" },
 };

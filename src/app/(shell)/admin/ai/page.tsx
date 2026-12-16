@@ -107,7 +107,7 @@ export default async function AdminAIPage() {
         </div>
       )}
 
-      <p className="text-muted-foreground/70 mt-3 text-xs leading-relaxed">
+      <p className="text-subtle-foreground mt-3 text-xs leading-relaxed">
         Cost is recorded per call in integer milli-cents; floats accumulate
         error across millions of rows. A zero cost means the provider in use
         does not report one — the local Ollama provider, for instance.

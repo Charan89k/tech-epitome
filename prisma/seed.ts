@@ -75,13 +75,13 @@ async function seedUsers() {
   const accounts = [
     {
       email: (process.env.SEED_ADMIN_EMAIL ?? "admin@techepitome.local").toLowerCase(),
-      password: process.env.SEED_ADMIN_PASSWORD ?? "forge-admin-dev",
+      password: process.env.SEED_ADMIN_PASSWORD ?? "epitome-admin-dev",
       name: "Tech Epitome Admin",
       role: "ADMIN" as const,
     },
     {
       email: (process.env.SEED_DEMO_EMAIL ?? "demo@techepitome.local").toLowerCase(),
-      password: process.env.SEED_DEMO_PASSWORD ?? "forge-demo-dev",
+      password: process.env.SEED_DEMO_PASSWORD ?? "epitome-demo-dev",
       name: "Demo Learner",
       role: "USER" as const,
     },

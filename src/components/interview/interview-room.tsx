@@ -304,7 +304,7 @@ export function InterviewRoom({
                   state === "done" && "border-brand-500 bg-brand-500 text-primary-foreground",
                   state === "current" &&
                     "border-brand-500 bg-brand-500/15 text-brand-300 ring-brand-500/20 ring-4",
-                  state === "todo" && "border-border text-muted-foreground/60"
+                  state === "todo" && "border-border text-subtle-foreground"
                 )}
                 aria-hidden="true"
               >
@@ -328,7 +328,7 @@ export function InterviewRoom({
                 "px-1 text-center text-[0.68rem] leading-tight",
                 state === "done" && "text-muted-foreground",
                 state === "current" && "text-foreground font-medium",
-                state === "todo" && "text-muted-foreground/60"
+                state === "todo" && "text-subtle-foreground"
               )}
             >
               {/* State is in the text, not only in the colour. */}
@@ -460,7 +460,7 @@ export function InterviewRoom({
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <p className="text-muted-foreground/70 text-[0.65rem]">
+            <p className="text-subtle-foreground text-[0.65rem]">
               {STAGE_GUIDANCE[stage]}
             </p>
             <Button
@@ -509,10 +509,10 @@ export function InterviewRoom({
       <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-xs font-medium">
         <FileText className="text-muted-foreground size-3.5" aria-hidden="true" />
         The brief
-        <span className="text-muted-foreground/60 ml-auto text-[0.65rem] group-open:hidden">
+        <span className="text-subtle-foreground ml-auto text-[0.65rem] group-open:hidden">
           Show
         </span>
-        <span className="text-muted-foreground/60 ml-auto hidden text-[0.65rem] group-open:inline">
+        <span className="text-subtle-foreground ml-auto hidden text-[0.65rem] group-open:inline">
           Hide
         </span>
       </summary>

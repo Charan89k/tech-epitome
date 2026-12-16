@@ -125,9 +125,9 @@ const serverSchema = z.object({
   ),
 
   SEED_ADMIN_EMAIL: z.string().email().default("admin@techepitome.local"),
-  SEED_ADMIN_PASSWORD: z.string().min(8).default("forge-admin-dev"),
+  SEED_ADMIN_PASSWORD: z.string().min(8).default("epitome-admin-dev"),
   SEED_DEMO_EMAIL: z.string().email().default("demo@techepitome.local"),
-  SEED_DEMO_PASSWORD: z.string().min(8).default("forge-demo-dev"),
+  SEED_DEMO_PASSWORD: z.string().min(8).default("epitome-demo-dev"),
 });
 
 const clientSchema = z.object({

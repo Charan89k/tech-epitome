@@ -392,7 +392,7 @@ function PatternProblemsTable({
                   >
                     {problem.title}
                   </Link>
-                  <span className="text-muted-foreground/60 ml-2 font-mono text-[0.68rem] tabular-nums">
+                  <span className="text-subtle-foreground ml-2 font-mono text-[0.68rem] tabular-nums">
                     #{problem.number}
                   </span>
                 </td>

@@ -86,7 +86,7 @@ export default async function PrepareIndexPage() {
                     </p>
 
                     {track.focusAreas.length > 0 && (
-                      <p className="text-muted-foreground/80 mt-3 flex items-start gap-1.5 text-xs leading-relaxed">
+                      <p className="text-subtle-foreground mt-3 flex items-start gap-1.5 text-xs leading-relaxed">
                         <Target
                           className="text-brand-400 mt-0.5 size-3 shrink-0"
                           aria-hidden="true"

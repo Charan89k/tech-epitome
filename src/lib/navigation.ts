@@ -74,12 +74,6 @@ export const primaryNav: NavGroup[] = [
         description: "Your progress, streak and what to do next",
       },
       {
-        title: "Review",
-        href: "/review",
-        icon: Repeat2,
-        description: "Recall what you have learned, before you forget it",
-      },
-      {
         title: "Achievements",
         href: "/profile",
         icon: Award,
@@ -94,55 +88,7 @@ export const primaryNav: NavGroup[] = [
     ],
   },
   {
-    label: "Practice",
-    items: [
-      {
-        title: "Problems",
-        href: "/problems",
-        icon: ListChecks,
-        description: "Search and filter the catalogue, solve, track attempts",
-      },
-      {
-        title: "Daily Challenge",
-        href: "/daily",
-        icon: CalendarCheck,
-        description: "One problem a day, the same for everyone",
-      },
-      {
-        title: "Contests",
-        href: "/contests",
-        icon: Trophy,
-        description: "Timed problem sets with live standings",
-      },
-      {
-        title: "Leaderboard",
-        href: "/leaderboard",
-        icon: Medal,
-        description: "Learners who chose to be listed, ranked by problems solved",
-      },
-      {
-        title: "Live Visualizer",
-        href: "/visualize",
-        icon: PlayCircle,
-        feature: FEATURES.VISUALIZE,
-        description: "Step through algorithms frame by frame, or your own code",
-      },
-      {
-        title: "SQL Playground",
-        href: "/sql",
-        icon: Database,
-        description: "Real PostgreSQL in your browser, with exercises",
-      },
-      {
-        title: "Aptitude",
-        href: "/aptitude",
-        icon: Calculator,
-        description: "Timed or untimed sets, with an explanation for every answer",
-      },
-    ],
-  },
-  {
-    // Individual learning: concepts, patterns and problems in one section.
+    // Courses and the concepts behind them.
     label: "Learn",
     items: [
       {
@@ -178,6 +124,51 @@ export const primaryNav: NavGroup[] = [
         description: "Recognise the shape of a problem",
       },
       {
+        title: "AI Tutor",
+        href: "/ai-tutor",
+        icon: Sparkles,
+        feature: FEATURES.AI_TUTOR,
+        description:
+          "Work through what you are stuck on, without being handed the answer",
+      },
+    ],
+  },
+  {
+    // Doing it: problems, exercises and the tools to work them through.
+    label: "Practice",
+    items: [
+      {
+        title: "Problems",
+        href: "/problems",
+        icon: ListChecks,
+        description: "Search and filter the catalogue, solve, track attempts",
+      },
+      {
+        title: "Daily Challenge",
+        href: "/daily",
+        icon: CalendarCheck,
+        description: "One problem a day, the same for everyone",
+      },
+      {
+        title: "Contests",
+        href: "/contests",
+        icon: Trophy,
+        description: "Timed problem sets with live standings",
+      },
+      {
+        title: "Leaderboard",
+        href: "/leaderboard",
+        icon: Medal,
+        description: "Learners who chose to be listed, ranked by problems solved",
+      },
+      {
+        title: "Live Visualizer",
+        href: "/visualize",
+        icon: PlayCircle,
+        feature: FEATURES.VISUALIZE,
+        description: "Step through algorithms frame by frame, or your own code",
+      },
+      {
         title: "Design Exercises",
         href: "/system-design",
         icon: Boxes,
@@ -190,23 +181,28 @@ export const primaryNav: NavGroup[] = [
         description: "Design the classes, defend the trade-offs",
       },
       {
-        title: "AI Tutor",
-        href: "/ai-tutor",
-        icon: Sparkles,
-        feature: FEATURES.AI_TUTOR,
-        description:
-          "Work through what you are stuck on, without being handed the answer",
+        title: "Aptitude",
+        href: "/aptitude",
+        icon: Calculator,
+        description: "Timed or untimed sets, with an explanation for every answer",
+      },
+      {
+        title: "SQL Playground",
+        href: "/sql",
+        icon: Database,
+        description: "Real PostgreSQL in your browser, with exercises",
       },
     ],
   },
   {
-    label: "Library",
+    // Coming back to what you learned, and what you kept from it.
+    label: "Notes and revision",
     items: [
       {
-        title: "Bookmarks",
-        href: "/dashboard/bookmarks",
-        icon: Bookmark,
-        description: "Everything you saved",
+        title: "Review",
+        href: "/review",
+        icon: Repeat2,
+        description: "Recall what you have learned, before you forget it",
       },
       {
         title: "Notes",
@@ -219,6 +215,12 @@ export const primaryNav: NavGroup[] = [
         href: "/dashboard/highlights",
         icon: Highlighter,
         description: "Everything you marked while reading",
+      },
+      {
+        title: "Bookmarks",
+        href: "/dashboard/bookmarks",
+        icon: Bookmark,
+        description: "Everything you saved",
       },
     ],
   },

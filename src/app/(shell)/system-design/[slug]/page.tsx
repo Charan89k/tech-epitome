@@ -15,6 +15,7 @@ import { ArchitectureDiagram } from "@/components/diagram/architecture-diagram";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { DesignWorkspace } from "@/components/system-design/design-workspace";
 import { Pane } from "@/components/system-design/pane";
+import { WorkspaceTheme } from "@/components/common/workspace-theme";
 import { TutorLauncher } from "@/components/tutor/tutor-launcher";
 import { Button } from "@/components/ui/button";
 import { canAccess, FEATURES } from "@/lib/auth/access";
@@ -141,7 +142,7 @@ export default async function SystemDesignExercisePage({
                 <TrendingUp className="text-brand-400 size-3.5" aria-hidden="true" />
                 Scale assumptions
               </h2>
-              <p className="text-muted-foreground/70 mt-1 text-xs">
+              <p className="text-subtle-foreground mt-1 text-xs">
                 Worked estimates for this brief, not measurements of any real
                 system. Disagree with them out loud — that is the exercise.
               </p>
@@ -194,9 +195,11 @@ export default async function SystemDesignExercisePage({
           </section>
         </Pane>
 
-        {/* Workspace */}
+        {/* Workspace: dark unless the person chose light, like the code editor. */}
+        <WorkspaceTheme className="flex min-w-0 flex-col">
         <Pane
           as="h2"
+          className="flex-1"
           label="Your design"
           icon={PenTool}
           actions={
@@ -227,6 +230,7 @@ export default async function SystemDesignExercisePage({
             </div>
           )}
         </Pane>
+        </WorkspaceTheme>
       </div>
 
       {/* Reference — withheld by the service until submission. */}

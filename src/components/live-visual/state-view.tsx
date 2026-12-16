@@ -476,7 +476,7 @@ function StackView({
       <div className="flex items-end gap-3">
         <div className="flex min-h-12 w-28 flex-col-reverse gap-1 rounded-b-lg border-x-2 border-b-2 border-border p-1.5">
           {items.length === 0 && (
-            <span className="py-2 text-center font-mono text-[0.65rem] text-muted-foreground/60">
+            <span className="py-2 text-center font-mono text-[0.65rem] text-subtle-foreground">
               empty
             </span>
           )}
@@ -707,7 +707,7 @@ function LinkedLists({
                     <div className="flex h-9 items-center px-1">
                       {last ? (
                         chain.tail === "null" ? (
-                          <span className="flex items-center font-mono text-[0.65rem] text-muted-foreground/60">
+                          <span className="flex items-center font-mono text-[0.65rem] text-subtle-foreground">
                             <Arrow muted={rewired} /> null
                           </span>
                         ) : chain.tail === "cycle" ? (
@@ -744,7 +744,7 @@ function Arrow({ muted = false }: { muted?: boolean }) {
       height="10"
       viewBox="0 0 22 10"
       aria-hidden="true"
-      className={cn("mr-0.5", muted ? "text-brand-400" : "text-muted-foreground/70")}
+      className={cn("mr-0.5", muted ? "text-brand-400" : "text-subtle-foreground")}
     >
       <path
         d="M0 5h18M14 1l4 4-4 4"
@@ -883,7 +883,7 @@ function CallStack({ step }: { step: TraceStep }) {
                 )}
               >
                 {frame.func}
-                <span className="text-muted-foreground/60">:{frame.line}</span>
+                <span className="text-subtle-foreground">:{frame.line}</span>
               </span>
             </li>
           );

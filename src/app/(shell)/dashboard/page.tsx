@@ -351,7 +351,7 @@ function WeeklyTargetCard({ target }: { target: Data["weeklyTarget"] }) {
         />
       </div>
 
-      <p className="mt-2 text-xs text-muted-foreground/70">
+      <p className="mt-2 text-xs text-subtle-foreground">
         Since{" "}
         {target.since.toLocaleDateString(undefined, {
           month: "short",

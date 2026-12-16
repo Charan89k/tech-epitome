@@ -18,7 +18,7 @@ import { finishSignup } from "./helpers";
  * price, and the copy that asks says so.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 /**
  * Phrases that must never appear to a signed-in learner.

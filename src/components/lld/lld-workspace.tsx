@@ -586,7 +586,7 @@ export function LLDWorkspace({
   const diagnosticsPanel = diagnostics.length > 0 && (
     <div data-testid="lld-diagnostics">
       <h3 className="text-xs font-medium">What the structure says</h3>
-      <p className="text-muted-foreground/70 mt-0.5 text-[0.65rem]">
+      <p className="text-subtle-foreground mt-0.5 text-[0.65rem]">
         Facts about the shape of your design, not a grade. A design with no
         findings is not thereby correct.
       </p>
@@ -747,7 +747,7 @@ export function LLDWorkspace({
       </div>
 
       {!submitted && (
-        <p className="text-muted-foreground/70 text-[0.65rem]">
+        <p className="text-subtle-foreground text-[0.65rem]">
           Submitting unlocks a reference design and its trade-offs. Draw yours
           first — comparing is where the learning is.
         </p>

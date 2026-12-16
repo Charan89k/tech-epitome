@@ -19,7 +19,7 @@ import { finishSignup } from "./helpers";
  * hidden with CSS, so "not visible" is checked as "not in the DOM".
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 const LESSON_URL =
   "/learn/lld/low-level-design/foundations/what-low-level-design-is";

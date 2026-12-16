@@ -390,7 +390,7 @@ export function DesignWorkspace({
       </div>
 
       {!submitted && (
-        <p className="text-[0.65rem] text-muted-foreground/70">
+        <p className="text-[0.65rem] text-subtle-foreground">
           Submitting unlocks the reference architecture and its trade-offs. Draw your
           own first — comparing is where the learning is.
         </p>

@@ -13,7 +13,7 @@ import { finishSignup } from "./helpers";
  * control is present, because "the button renders" was already true.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 const CHAPTER_URL =
   "/learn/dsa/dsa-foundations/complexity-analysis/why-complexity-matters";
 const PROBLEM_URL = "/problems/running-altitude";

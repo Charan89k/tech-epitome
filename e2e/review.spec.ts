@@ -15,7 +15,7 @@ import { finishSignup } from "./helpers";
  * a browser cannot do. Everything else goes through the UI.
  */
 
-const PASSWORD = "forge-e2e-password";
+const PASSWORD = "epitome-e2e-password";
 
 function uniqueEmail(tag: string): string {
   return `e2e-review-${tag}-${Date.now()}-${Math.floor(Math.random() * 10_000)}@techepitome.test`;

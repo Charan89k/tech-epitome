@@ -93,7 +93,7 @@ export default async function PatternsPage() {
                       </span>
 
                       {pattern.mastery === null ? (
-                        <span className="text-muted-foreground/60">Not practised</span>
+                        <span className="text-subtle-foreground">Not practised</span>
                       ) : (
                         <span
                           className={cn(

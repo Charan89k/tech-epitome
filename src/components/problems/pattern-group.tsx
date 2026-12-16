@@ -75,15 +75,6 @@ export function PatternGroupTable({
             </p>
           )}
         </div>
-        {group.pattern && (
-          <Link
-            href={route(`/patterns/${group.pattern.slug}`)}
-            className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-brand-300 sm:flex"
-          >
-            Learn the pattern
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        )}
         {signedIn && (
           <div className="flex w-28 shrink-0 items-center gap-2 sm:w-36">
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -106,7 +97,25 @@ export function PatternGroupTable({
         )}
       </summary>
 
-      <div className="overflow-x-auto border-t border-border">
+      {/* Outside the summary: a link inside a toggle is two controls in one. */}
+      {group.pattern && (
+        <div className="flex justify-end border-t border-border px-4 py-2 sm:px-5">
+          <Link
+            href={route(`/patterns/${group.pattern.slug}`)}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-2 transition-colors hover:text-brand-300 hover:underline"
+          >
+            Learn the {title} pattern
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+
+      <div
+        className="overflow-x-auto border-t border-border"
+        tabIndex={0}
+        role="region"
+        aria-label={`${title} problems`}
+      >
         <table className="w-full text-sm sm:min-w-[34rem]">
           <thead>
             <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
@@ -152,7 +161,7 @@ export function PatternGroupTable({
                     >
                       {problem.title}
                     </Link>
-                    <span className="ml-2 font-mono text-[0.68rem] text-muted-foreground/60 tabular-nums">
+                    <span className="ml-2 font-mono text-[0.68rem] text-subtle-foreground tabular-nums">
                       #{problem.number}
                     </span>
                   </td>

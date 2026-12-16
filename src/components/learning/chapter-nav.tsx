@@ -125,7 +125,7 @@ export function ChapterNav({
                   >
                     {section.title}
                   </span>
-                  <span className="text-muted-foreground/80 shrink-0 font-mono text-[0.65rem] tabular-nums">
+                  <span className="text-subtle-foreground shrink-0 font-mono text-[0.65rem] tabular-nums">
                     {section.completedChapters}/{section.totalChapters}
                   </span>
                   <ChevronDown

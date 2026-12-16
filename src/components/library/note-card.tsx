@@ -97,7 +97,7 @@ export function NoteCard({
       </p>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <time dateTime={updatedAt} className="text-[0.68rem] text-muted-foreground/70">
+        <time dateTime={updatedAt} className="text-[0.68rem] text-subtle-foreground">
           {new Date(updatedAt).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",

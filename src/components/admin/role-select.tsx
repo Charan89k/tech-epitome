@@ -69,7 +69,7 @@ export function RoleSelect({
         </SelectContent>
       </Select>
       {self && (
-        <p className="text-muted-foreground/70 mt-1 text-[0.65rem]">
+        <p className="text-subtle-foreground mt-1 text-[0.65rem]">
           You cannot change your own role.
         </p>
       )}
