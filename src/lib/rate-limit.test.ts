@@ -61,6 +61,13 @@ describe("rateLimit", () => {
     // A credential-stuffing surface must not be as permissive as a read.
     expect(RATE_LIMITS.AUTH_SIGNIN.limit).toBeLessThan(RATE_LIMITS.CODE_RUN.limit);
   });
+
+  it("lets a lab of students behind one IP sign up and sign in together", () => {
+    const LAB = 60;
+    expect(RATE_LIMITS.AUTH_SIGNUP.limit).toBeGreaterThanOrEqual(LAB);
+    // Twice over: some of them mistype their password first.
+    expect(RATE_LIMITS.AUTH_SIGNIN_IP.limit).toBeGreaterThanOrEqual(2 * LAB);
+  });
 });
 
 describe("the test-only bypass", () => {

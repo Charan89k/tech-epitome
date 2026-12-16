@@ -57,11 +57,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // serves POST /api/auth/callback/credentials, which calls this
         // directly; a limit in the action alone would leave that route open
         // to unlimited guessing. Keyed by address as well as IP so that
-        // rotating IPs does not buy more guesses against one account.
+        // rotating IPs does not buy more guesses against one account. The
+        // per-IP limit is far looser, because a college lab shares one IP.
         const [byIp, byEmail] = await Promise.all([
           rateLimit(
             `signin:${clientIpFromHeaders(request.headers)}`,
-            RATE_LIMITS.AUTH_SIGNIN
+            RATE_LIMITS.AUTH_SIGNIN_IP
           ),
           rateLimit(`signin-email:${email.toLowerCase()}`, RATE_LIMITS.AUTH_SIGNIN),
         ]);

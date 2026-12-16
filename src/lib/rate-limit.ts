@@ -262,10 +262,16 @@ export async function rateLimit(
 
 /** Named policies, so limits live in one place instead of at each call site. */
 export const RATE_LIMITS = {
-  /** Sign-in attempts. Tight: this is the credential-stuffing surface. */
+  /** Sign-in attempts per account. Tight: this is what stops password guessing. */
   AUTH_SIGNIN: { limit: 8, windowMs: 10 * 60_000 },
-  /** Account creation. */
-  AUTH_SIGNUP: { limit: 5, windowMs: 60 * 60_000 },
+  /**
+   * Sign-in attempts per IP, successful ones included. One IP is often a
+   * whole college lab behind NAT signing in for the same exam, so this must
+   * admit a full room; it only slows one address trying many accounts.
+   */
+  AUTH_SIGNIN_IP: { limit: 150, windowMs: 10 * 60_000 },
+  /** Account creation per IP. Sized for a class signing up together, as above. */
+  AUTH_SIGNUP: { limit: 100, windowMs: 60 * 60_000 },
   /** Code runs against sample tests. */
   CODE_RUN: { limit: 30, windowMs: 60_000 },
   /** Scored submissions. */

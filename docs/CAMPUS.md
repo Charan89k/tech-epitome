@@ -115,7 +115,7 @@ penalty applies to the attempt's total.
 - Choice questions are all or nothing. A select-all answer is compared as
   a set, like the platform quizzes.
 - Coding answers are run against the problem's hidden tests after
-  submission, if code execution is enabled (see [EXECUTION.md](EXECUTION.md)).
+  submission, time running out or staff closing the exam, if code execution is enabled (see [EXECUTION.md](EXECUTION.md)).
   Otherwise they wait for staff, and the attempt shows "needs grading" with
   a provisional score.
 - Staff points override automatic points.
@@ -184,6 +184,9 @@ production.
   requests are serialised. The races are guarded by the unique indexes and
   row locks but are not exercised under true parallelism. Re-run the
   integration suite on a real PostgreSQL branch.
+- While an exam is open, its coding problems' solutions are hidden from
+  everyone on the public problem pages, as during a live contest. Hints, the
+  AI tutor and community posts are not restricted.
 - Code does not run during an exam; there is no "Run samples" button.
 - Coding answers are graded against the problem's tests as they are at
   grading time; the tests are not frozen with the version.
