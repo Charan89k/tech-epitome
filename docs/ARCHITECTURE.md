@@ -14,6 +14,7 @@ Next.js 16 App Router, React 19, TypeScript strict, Tailwind 4 and shadcn, Postg
 - **Content.** Lessons are typed blocks validated by `lib/validation/content.ts`. The CMS keeps published content on the chapter row and every edit as a `ChapterRevision`.
 - **Execution.** Never in the web process. A separate worker or Judge0, off until an operator enables it. Never on the host running the DPDP application.
 - **Providers.** AI and email sit behind adapters. Mock and console adapters refuse to run in production.
+- **Monetization.** Learn Free (ad-supported on explicitly allowlisted Learn pages via manual Google AdSense slots) and optional ad-free Learn Pro (Razorpay Subscriptions, server-verified checkout + signed idempotent webhooks). Campus is permanently ad-free. See [MONETIZATION.md](MONETIZATION.md).
 - **Jobs.** Cron routes, guarded by a shared secret and a single-run lock, recorded in `job_runs`. They need an external scheduler.
 
 ## Boundaries
