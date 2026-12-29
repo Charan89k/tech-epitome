@@ -228,8 +228,8 @@ export default function LandingPage() {
                 Every course, every problem. Free.
               </h2>
               <p className="mt-3 max-w-xl text-muted-foreground">
-                No paid tier, no card. Create an account to save your progress, notes
-                and revision schedule.
+                Start free with restrained ads on approved Learn pages, or switch to
+                ad-free Learn Pro anytime. Campus is permanently ad-free.
               </p>
             </div>
             <Button asChild size="lg" className="h-11 shrink-0 px-5 text-base">
@@ -252,7 +252,7 @@ function Hero() {
         <div>
           <p className="flex items-center gap-2 label-mono">
             <span className="size-1.5 bg-primary" aria-hidden="true" />
-            Free for every learner. No paid tier.
+            Free to start · Optional ad-free Learn Pro · Ad-free Campus
           </p>
           <h1
             id="hero-heading"

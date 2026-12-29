@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { PageHeader } from "@/components/common/page-header";
 import { FilterDrawer } from "@/components/learning/library/filter-drawer";
 import { ActiveFilters, FilterPanel } from "@/components/learning/library/filter-panel";
@@ -119,6 +120,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/learn">)
           </Suspense>
         </div>
       </div>
+
+      <ServerAdSlot slot="listing" pathname="/learn" className="mt-10" />
     </div>
   );
 }

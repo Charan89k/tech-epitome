@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, MessagesSquare, Sparkles } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { MiniDiagram } from "@/components/marketing/mini-diagrams";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
@@ -9,7 +10,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Everything in Tech Epitome",
   description:
-    "Every track, tool and AI feature in Tech Epitome, and what each one is for. All of it is free — there is no paid tier.",
+    "Every track, tool and AI feature in Tech Epitome. Learn Free includes restrained ads on approved reading pages; Learn Pro removes ads. Campus is permanently ad-free.",
   alternates: { canonical: "/features" },
 };
 
@@ -81,10 +82,10 @@ const AI = [
 ] as const;
 
 const FREE_FACTS = [
-  "No paid plan, no paid tier, no add-ons.",
-  "No card, at signup or ever.",
-  "Everything for individual learners comes with a free account. Mock interviews and interview preparation come with Campus, through your college.",
-  "The AI features are rate-limited to keep them affordable to run — never to sell you a larger allowance.",
+  "Learn Free includes all courses, coding practice, visualizer, and AI tutor with fair daily limits.",
+  "Restrained manual ads appear only on approved Learn discovery and reading pages — never in editors, labs, or Campus.",
+  "Optional Learn Pro (monthly or annual) removes all ads across Learn.",
+  "Campus classes, exams, coding assessments, and mock interviews are permanently ad-free for every college member.",
 ] as const;
 
 export default function FeaturesPage() {
@@ -95,18 +96,20 @@ export default function FeaturesPage() {
         <div className="mx-auto max-w-4xl px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-24 sm:pb-16">
           <p className="text-muted-foreground inline-flex items-center gap-2 text-sm">
             <span className="bg-primary size-1.5 rounded-full" aria-hidden="true" />
-            Free · No plans · No card
+            Free to start · Optional ad-free Learn Pro · Ad-free Campus
           </p>
           <h1 className="display mt-6 text-4xl sm:text-5xl lg:text-6xl">
             Everything in <span className="whitespace-nowrap">{site.name}</span>,{" "}
             for every learner
           </h1>
           <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty">
-            There is no pricing page because{" "}
-            <strong className="text-foreground font-semibold">there is no price</strong>.  Every
-            course, problem, exercise and the AI tutor is available to any account; mock
-            interviews and interview preparation come with Campus, through your college. What
-            follows is what you get, not what a tier gets.
+            Every course, problem, exercise and the AI tutor is available on{" "}
+            <strong className="text-foreground font-semibold">Learn Free</strong>,
+            supported by restrained ads on approved reading pages. Choose{" "}
+            <Link href="/pricing" className="text-foreground underline underline-offset-4">
+              Learn Pro
+            </Link>{" "}
+            to remove ads. Campus stays permanently ad-free through your college.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild className="h-12 w-full rounded-full px-7 text-base sm:w-auto">
@@ -208,6 +211,7 @@ export default function FeaturesPage() {
               <Link href="/signup">Start learning</Link>
             </Button>
           </div>
+          <ServerAdSlot slot="content" pathname="/features" className="mt-10" />
         </div>
       </section>
     </>

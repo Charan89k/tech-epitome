@@ -1,0 +1,9 @@
+# Google AdSense ads.txt placeholder for Tech Epitome.
+#
+# DO NOT invent a publisher ID. Before enabling live ads in production:
+# 1. Obtain approval for your domain in Google AdSense.
+# 2. Copy the exact line provided in AdSense -> Sites -> ads.txt:
+#      google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 3. Replace this comment block with that line and deploy.
+#
+# See docs/MONETIZATION.md for the full AdSense activation checklist.

@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 
 import { authConfig } from "@/lib/auth/config";
 import { isPortalLoginPath, loginPathFor } from "@/lib/auth/login-path";
+import { isAdEligiblePathname } from "@/lib/ads/config";
 
 /**
  * Edge proxy (what earlier Next.js versions called middleware).
@@ -92,13 +93,36 @@ export default auth((request) => {
  * and is verified against a production build.
  */
 function withCsp(request: NextRequest): NextResponse {
-  if (request.nextUrl.pathname.startsWith("/trace/")) return traceWorkerResponse();
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/trace/")) return traceWorkerResponse();
 
   if (process.env.NODE_ENV !== "production") {
-    return NextResponse.next();
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-pathname", pathname);
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const nonce = crypto.randomUUID().replaceAll("-", "");
+  const allowAds = isAdEligiblePathname(pathname);
+  const allowRazorpay =
+    pathname === "/pricing" ||
+    pathname === "/settings/billing" ||
+    pathname.startsWith("/settings/billing/");
+
+  // Ad-related frame/connect permissions are granted ONLY on explicitly
+  // allowlisted Learn routes. Campus, Admin, Auth, Settings, Billing,
+  // Workspaces, Labs, and /trace/ never receive ad permissions.
+  const frameSrc = allowAds
+    ? "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.adtrafficquality.google https://www.google.com"
+    : allowRazorpay
+      ? "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com"
+      : "frame-src 'none'";
+
+  const connectSrc = allowAds
+    ? "connect-src 'self' https:"
+    : allowRazorpay
+      ? "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com"
+      : "connect-src 'self' https:";
 
   const csp = [
     `default-src 'self'`,
@@ -112,7 +136,8 @@ function withCsp(request: NextRequest): NextResponse {
     `font-src 'self' data: ${MONACO_CDN}`,
     // Monaco's language workers run from a blob URL.
     `worker-src 'self' blob:`,
-    `connect-src 'self' https:`,
+    connectSrc,
+    frameSrc,
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -122,6 +147,7 @@ function withCsp(request: NextRequest): NextResponse {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-pathname", pathname);
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
@@ -172,7 +198,7 @@ export const config = {
      */
     {
       source:
-        "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?)$).*)",
+        "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|ads.txt|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?)$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

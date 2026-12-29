@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Shapes } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { diagramFor } from "@/components/learning/diagram-for";
@@ -121,6 +122,8 @@ export default async function PatternsPage() {
           })}
         </ul>
       )}
+
+      <ServerAdSlot slot="listing" pathname="/patterns" className="mt-10" />
     </div>
   );
 }

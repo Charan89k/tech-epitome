@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, Clock, Layers } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { EmptyState } from "@/components/common/empty-state";
 import { diagramFor } from "@/components/learning/diagram-for";
 import { MiniDiagram } from "@/components/marketing/mini-diagrams";
@@ -260,6 +261,8 @@ export default async function TrackRoadmapPage({
           </Button>
         </div>
       )}
+
+      <ServerAdSlot slot="content" pathname={`/learn/${segment}`} className="mt-10" />
     </div>
   );
 }

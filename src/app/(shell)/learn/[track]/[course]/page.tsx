@@ -11,6 +11,7 @@ import {
   Layers,
 } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { EmptyState } from "@/components/common/empty-state";
 import { diagramFor } from "@/components/learning/diagram-for";
 import { MiniDiagram } from "@/components/marketing/mini-diagrams";
@@ -335,6 +336,12 @@ export default async function CoursePage({
           </aside>
         </div>
       )}
+
+      <ServerAdSlot
+        slot="content"
+        pathname={`/learn/${segment}/${course.slug}`}
+        className="mt-10"
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdPreferencesButton } from "@/components/ads/ad-preferences-button";
 import { LogoMark } from "@/components/brand/logo";
 import { site } from "@/lib/site";
 import { route } from "@/lib/utils";
@@ -33,6 +34,7 @@ const COLUMNS = [
     heading: "Account",
     links: [
       { title: "Everything included", href: "/features" },
+      { title: "Pricing", href: "/pricing" },
       { title: "Sign in", href: "/login" },
       { title: "Create account", href: "/signup" },
     ],
@@ -82,7 +84,10 @@ export function SiteFooter() {
             © {new Date().getFullYear()} {site.name}. All course content is
             original.
           </p>
-          <p>Free for every learner. No paid tier.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <AdPreferencesButton />
+            <p>Learn Free is ad-supported · Campus is always ad-free.</p>
+          </div>
         </div>
       </div>
     </footer>
