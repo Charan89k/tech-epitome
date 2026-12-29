@@ -618,6 +618,8 @@ model User {
   communityBlocks       CommunityBlock[]         @relation("CommunityBlocker")
   communityBlockedBy    CommunityBlock[]         @relation("CommunityBlocked")
   communityModerator    CommunityModerator?
+  subscriptions         Subscription[]
+  payments              Payment[]
   communityRestriction  CommunityRestriction?
 
   @@index([role])
@@ -2812,4 +2814,167 @@ model CommunityBlock {
   @@id([blockerId, blockedId])
   @@index([blockedId])
   @@map("community_blocks")
+}
+
+// ===========================================================================
+// MONETIZATION, SUBSCRIPTIONS & BILLING
+//
+// Deliberately kept out of `te_tenant` grants: personal Learn subscriptions
+// and payment records belong strictly to the user and platform ops, never to
+// any college or Campus workspace.
+// ===========================================================================
+
+enum BillingProvider {
+  RAZORPAY
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  CREATED
+  PENDING
+  AUTHENTICATION_REQUIRED
+  ACTIVE
+  PAYMENT_FAILED
+  PAST_DUE
+  PAUSED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION_INITIAL
+  SUBSCRIPTION_RENEWAL
+  ONE_TIME
+}
+
+enum BillingEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+/// Centralized, database-backed plan catalogue. Commercial prices are stored in
+/// minor currency units (paise for INR) and left null until configured by an
+/// operator — never invented or hardcoded in UI components.
+model SubscriptionPlan {
+  id             String           @id @default(cuid())
+  key            String           @unique
+  name           String
+  description    String           @db.Text
+  interval       BillingInterval?
+  priceMinor     Int?
+  currency       String           @default("INR")
+  isPaid         Boolean          @default(false)
+  adFree         Boolean          @default(false)
+  active         Boolean          @default(true)
+  provider       BillingProvider?
+  providerPlanId String?          @unique
+  features       String[]
+  sortOrder      Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([active, sortOrder])
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String
+  planId                 String
+  provider               BillingProvider    @default(RAZORPAY)
+  providerSubscriptionId String             @unique
+  status                 SubscriptionStatus @default(CREATED)
+  startedAt              DateTime?
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  nextBillingAt          DateTime?
+  gracePeriodEndsAt      DateTime?
+  cancelledAt            DateTime?
+  endedAt                DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  refundedAt             DateTime?
+  metadata               Json?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments      Payment[]
+  billingEvents BillingEvent[]
+
+  @@index([userId, status])
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+/// Auditable payment ledger. `userId` is nullable with SetNull so financial
+/// records remain auditable if an account is deleted.
+model Payment {
+  id                  String          @id @default(cuid())
+  userId              String?
+  subscriptionId      String?
+  provider            BillingProvider @default(RAZORPAY)
+  providerPaymentId   String          @unique
+  providerOrderId     String?
+  providerInvoiceId   String?
+  amountMinor         Int
+  currency            String          @default("INR")
+  status              PaymentStatus   @default(CREATED)
+  purpose             PaymentPurpose  @default(SUBSCRIPTION_INITIAL)
+  receiptUrl          String?
+  failureCode         String?
+  failureReason       String?
+  refundedAmountMinor Int             @default(0)
+  capturedAt          DateTime?
+  refundedAt          DateTime?
+  /// Sanitized provider metadata only — never secrets or card details.
+  providerReference   Json?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("payments")
+}
+
+/// Idempotency and audit ledger for incoming provider webhooks.
+model BillingEvent {
+  id              String             @id @default(cuid())
+  provider        BillingProvider    @default(RAZORPAY)
+  providerEventId String             @unique
+  eventType       String
+  status          BillingEventStatus @default(RECEIVED)
+  subscriptionId  String?
+  payloadHash     String
+  errorMessage    String?            @db.Text
+  receivedAt      DateTime           @default(now())
+  processedAt     DateTime?
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([status, receivedAt])
+  @@index([eventType])
+  @@index([subscriptionId])
+  @@map("billing_events")
 }
