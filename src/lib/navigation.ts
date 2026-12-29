@@ -432,6 +432,7 @@ export const marketingNav = [
   { title: "Courses", href: "/learn" },
   { title: "Visualizer", href: "/visualize" },
   { title: "Contests", href: "/contests" },
+  { title: "Pricing", href: "/pricing" },
   { title: "Campus", href: "/campus/login" },
 ] as const;
 

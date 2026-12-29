@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Settings, User as UserIcon } from "lucide-react";
+import { CreditCard, LogOut, Settings, User as UserIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -86,6 +86,12 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
           <Link href="/settings">
             <Settings className="size-4" />
             Settings
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/settings/billing">
+            <CreditCard className="size-4" />
+            Billing
           </Link>
         </DropdownMenuItem>
 

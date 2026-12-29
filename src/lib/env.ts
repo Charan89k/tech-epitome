@@ -124,6 +124,24 @@ const serverSchema = z.object({
     z.coerce.number().int().min(7).max(3650).optional()
   ),
 
+  // --- Billing & Razorpay ---------------------------------------------------
+  // Disabled by default until an operator supplies valid credentials and
+  // explicitly sets BILLING_ENABLED="true". Live mode also requires an
+  // rzp_live_ key prefix so test and live credentials can never be mixed.
+  BILLING_ENABLED: z.preprocess(
+    emptyToUndefined,
+    z.enum(["true", "false"]).optional()
+  ),
+  RAZORPAY_MODE: z.enum(["test", "live"]).default("test"),
+  RAZORPAY_KEY_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+  RAZORPAY_KEY_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+  RAZORPAY_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Days after a failed/past-due renewal before ad-free entitlement reverts.
+  BILLING_GRACE_PERIOD_DAYS: z.coerce.number().int().min(0).max(30).default(3),
+  // Default max billing cycles when creating a Razorpay subscription.
+  RAZORPAY_MONTHLY_TOTAL_COUNT: z.coerce.number().int().min(1).max(1200).default(120),
+  RAZORPAY_ANNUAL_TOTAL_COUNT: z.coerce.number().int().min(1).max(100).default(10),
+
   SEED_ADMIN_EMAIL: z.string().email().default("admin@techepitome.local"),
   SEED_ADMIN_PASSWORD: z.string().min(8).default("forge-admin-dev"),
   SEED_DEMO_EMAIL: z.string().email().default("demo@techepitome.local"),
@@ -132,6 +150,41 @@ const serverSchema = z.object({
 
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  // Google AdSense (manual slots only; never Auto Ads). Unset or false keeps
+  // ads completely off and omits all AdSense scripts.
+  NEXT_PUBLIC_ADS_ENABLED: z
+    .enum(["true", "false"])
+    .optional()
+    .default("false"),
+  NEXT_PUBLIC_ADSENSE_CLIENT_ID: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^ca-pub-\d{10,20}$/, "Must be a valid AdSense client ID (ca-pub-...).")
+      .optional()
+  ),
+  NEXT_PUBLIC_ADSENSE_SLOT_DISCOVERY: z.preprocess(
+    emptyToUndefined,
+    z.string().regex(/^\d{6,20}$/, "Ad slot ID must be numeric.").optional()
+  ),
+  NEXT_PUBLIC_ADSENSE_SLOT_CONTENT: z.preprocess(
+    emptyToUndefined,
+    z.string().regex(/^\d{6,20}$/, "Ad slot ID must be numeric.").optional()
+  ),
+  NEXT_PUBLIC_ADSENSE_SLOT_LISTING: z.preprocess(
+    emptyToUndefined,
+    z.string().regex(/^\d{6,20}$/, "Ad slot ID must be numeric.").optional()
+  ),
+  // Consent Mode v2 default: strictly "denied" unless explicitly overridden
+  // after legal review.
+  NEXT_PUBLIC_CMP_ENABLED: z
+    .enum(["true", "false"])
+    .optional()
+    .default("false"),
+  NEXT_PUBLIC_CONSENT_MODE_DEFAULT: z
+    .enum(["denied", "granted"])
+    .optional()
+    .default("denied"),
 });
 
 function format(error: z.ZodError): string {
@@ -144,6 +197,13 @@ function format(error: z.ZodError): string {
 export const clientEnv = (() => {
   const parsed = clientSchema.safeParse({
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_ADS_ENABLED: process.env.NEXT_PUBLIC_ADS_ENABLED,
+    NEXT_PUBLIC_ADSENSE_CLIENT_ID: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID,
+    NEXT_PUBLIC_ADSENSE_SLOT_DISCOVERY: process.env.NEXT_PUBLIC_ADSENSE_SLOT_DISCOVERY,
+    NEXT_PUBLIC_ADSENSE_SLOT_CONTENT: process.env.NEXT_PUBLIC_ADSENSE_SLOT_CONTENT,
+    NEXT_PUBLIC_ADSENSE_SLOT_LISTING: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTING,
+    NEXT_PUBLIC_CMP_ENABLED: process.env.NEXT_PUBLIC_CMP_ENABLED,
+    NEXT_PUBLIC_CONSENT_MODE_DEFAULT: process.env.NEXT_PUBLIC_CONSENT_MODE_DEFAULT,
   });
   if (!parsed.success) {
     throw new Error(`Invalid public environment:\n${format(parsed.error)}`);
@@ -220,9 +280,58 @@ export function getEnv(): ServerEnv {
       "CODE_EXECUTION_DRIVER is 'worker' but CODE_EXECUTION_API_KEY is missing or shorter than 32 characters."
     );
   }
+  // Never allow mixed test/live Razorpay credentials.
+  if (data.RAZORPAY_KEY_ID) {
+    const isTestKey = data.RAZORPAY_KEY_ID.startsWith("rzp_test_");
+    const isLiveKey = data.RAZORPAY_KEY_ID.startsWith("rzp_live_");
+    if (!isTestKey && !isLiveKey) {
+      throw new Error(
+        "RAZORPAY_KEY_ID must start with 'rzp_test_' or 'rzp_live_'."
+      );
+    }
+    if (data.RAZORPAY_MODE === "test" && !isTestKey) {
+      throw new Error(
+        "RAZORPAY_MODE is 'test' but RAZORPAY_KEY_ID is not a test key (rzp_test_...)."
+      );
+    }
+    if (data.RAZORPAY_MODE === "live" && !isLiveKey) {
+      throw new Error(
+        "RAZORPAY_MODE is 'live' but RAZORPAY_KEY_ID is not a live key (rzp_live_...)."
+      );
+    }
+  }
+  if (data.BILLING_ENABLED === "true") {
+    if (!data.RAZORPAY_KEY_ID || !data.RAZORPAY_KEY_SECRET) {
+      throw new Error(
+        "BILLING_ENABLED is 'true' but RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is missing."
+      );
+    }
+    if (!data.RAZORPAY_WEBHOOK_SECRET || data.RAZORPAY_WEBHOOK_SECRET.length < 16) {
+      throw new Error(
+        "BILLING_ENABLED is 'true' but RAZORPAY_WEBHOOK_SECRET is missing or shorter than 16 characters."
+      );
+    }
+  }
 
   cached = data;
   return cached;
+}
+
+/** True when Razorpay billing checkout is configured and explicitly enabled. */
+export function isBillingEnabled(): boolean {
+  const e = getEnv();
+  return (
+    e.BILLING_ENABLED === "true" &&
+    Boolean(e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET)
+  );
+}
+
+/** True when Google AdSense is enabled with a configured publisher client ID. */
+export function isAdSenseConfigured(): boolean {
+  return (
+    clientEnv.NEXT_PUBLIC_ADS_ENABLED === "true" &&
+    Boolean(clientEnv.NEXT_PUBLIC_ADSENSE_CLIENT_ID)
+  );
 }
 
 /** True when Google OAuth is fully configured; the login UI hides the button otherwise. */

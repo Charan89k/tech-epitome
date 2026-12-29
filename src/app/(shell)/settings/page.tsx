@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { savePublicProfileAction } from "./actions";
 import { AccountData } from "@/components/settings/account-data";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { getUserEntitlements } from "@/services/entitlements";
 import { accountDeletionBlockers, DELETE_PHRASE } from "@/services/account";
 import { requireUser } from "@/lib/auth/session";
 import { emailIsConfigured } from "@/lib/email";
@@ -26,10 +27,13 @@ const PROFILE_MESSAGES: Record<string, string> = {
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const user = await requireUser("/settings");
   const { profile: profileMessage } = await searchParams;
-  const account = await prisma.user.findUniqueOrThrow({
-    where: { id: user.id },
-    select: { passwordHash: true },
-  });
+  const [account, entitlements] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    }),
+    getUserEntitlements(user.id),
+  ]);
 
   const profile = await prisma.profile.findUnique({
     where: { userId: user.id },
@@ -119,6 +123,28 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             Update public profile
           </Button>
         </form>
+      </section>
+
+      <section className="mt-8 grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <div className="lg:pt-4">
+          <h2 className="text-base font-semibold">Plan &amp; billing</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Learn subscription status, ad-free access, and payment history.
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <p className="text-sm font-medium">{entitlements.planName}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {entitlements.isAdFree
+                ? "Your Learn experience is ad-free. Campus is always ad-free."
+                : "Ad-supported on approved Learn pages. Campus is always ad-free."}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="shrink-0">
+            <Link href="/settings/billing">Manage billing</Link>
+          </Button>
+        </div>
       </section>
 
       <section className="mt-8 grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">

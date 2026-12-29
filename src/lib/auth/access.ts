@@ -3,19 +3,17 @@ import type { CurrentUser } from "@/lib/auth/session";
 /**
  * Feature authorization.
  *
- * Tech Epitome is free. There is no paid tier, no plan, and no feature that
- * costs money to reach — so this file answers exactly two questions:
+ * Tech Epitome Learn keeps its educational curriculum, practice problems,
+ * visualizer, and tools open on the Free plan (ad-supported on approved
+ * reading/discovery pages). The optional Paid Learn plan removes ads across
+ * Learn — entitlement state lives exclusively in `src/services/entitlements.ts`
+ * and `src/lib/billing/entitlements.ts`. Campus remains permanently ad-free
+ * and independent of personal Learn subscriptions.
+ *
+ * This file continues to answer role/account feature access:
  *
  *   1. Is this readable without an account? (a small public browse set)
  *   2. Is this an administrative capability? (staff only)
- *
- * Everything else is available to every signed-in user. An earlier
- * version split features across FREE and PRO sets and took an `isPro`
- * flag; that split is gone, along with the subscription it read from,
- * the per-row `AccessTier` on content, and the lock states that
- * rendered an upgrade prompt. If a third tier ever appears here, the
- * product decision has changed and this comment is where to argue
- * about it.
  *
  * Authorization is not monetization. Roles still exist — a learner
  * cannot reach the admin surface — but a role is a permission boundary,

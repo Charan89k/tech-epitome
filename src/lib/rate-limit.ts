@@ -314,4 +314,12 @@ export const RATE_LIMITS = {
   COMMUNITY_VOTE: { limit: 120, windowMs: 10 * 60_000 },
   /** Reports, blocks and appeals, per person. */
   COMMUNITY_SAFETY: { limit: 30, windowMs: 60 * 60_000 },
+  /** Subscription checkout attempts, per user. */
+  BILLING_CHECKOUT: { limit: 15, windowMs: 60 * 60_000 },
+  /** Payment verification callbacks, per user. */
+  BILLING_VERIFY: { limit: 30, windowMs: 60 * 60_000 },
+  /** Subscription cancellations, per user. */
+  BILLING_CANCEL: { limit: 10, windowMs: 60 * 60_000 },
+  /** Incoming Razorpay webhooks, per IP. High enough for burst retries. */
+  BILLING_WEBHOOK: { limit: 300, windowMs: 60_000 },
 } as const;
