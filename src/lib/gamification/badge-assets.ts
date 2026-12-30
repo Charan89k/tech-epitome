@@ -24,12 +24,16 @@ export const BADGE_ARTWORK_PATHS: Record<string, string> = {
 
   // Epic (amethyst & dark gunmetal)
   "two-fifty-problems": "/achievements/epic/two-fifty-problems.jpg",
+  "hard-25": "/achievements/epic/hard-25.jpg",
 
   // Legendary (radiant 24k gold)
   "five-hundred-problems": "/achievements/legendary/five-hundred-problems.jpg",
 
   // Mythic (obsidian & iridescent crystal)
   "thousand-problems": "/achievements/mythic/thousand-problems.jpg",
+
+  // Exclusive (bespoke floating platinum & obsidian + cyan core)
+  "hidden-master": "/achievements/exclusive/hidden-master.jpg",
 };
 
 export const RANK_ARTWORK_PATHS: Record<string, string> = {};

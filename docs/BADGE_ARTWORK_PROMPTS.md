@@ -14,7 +14,7 @@ Rarity materials:
 
 ---
 
-## Generated & Verified Assets (10 / 39)
+## Generated & Verified Assets (12 / 39)
 
 Stored under `public/achievements/` and wired in [`src/lib/gamification/badge-assets.ts`](../src/lib/gamification/badge-assets.ts) (verified by `src/lib/gamification/badge-assets.test.ts`):
 
@@ -28,8 +28,10 @@ Stored under `public/achievements/` and wired in [`src/lib/gamification/badge-as
 | `hundred-problems` | Rare | `public/achievements/rare/hundred-problems.jpg` |
 | `medium-50` | Rare | `public/achievements/rare/medium-50.jpg` |
 | `two-fifty-problems` | Epic | `public/achievements/epic/two-fifty-problems.jpg` |
+| `hard-25` | Epic | `public/achievements/epic/hard-25.jpg` |
 | `five-hundred-problems` | Legendary | `public/achievements/legendary/five-hundred-problems.jpg` |
 | `thousand-problems` | Mythic | `public/achievements/mythic/thousand-problems.jpg` |
+| `hidden-master` | Exclusive | `public/achievements/exclusive/hidden-master.jpg` |
 
 ---
 
@@ -39,7 +41,6 @@ Until capacity resets, the UI gracefully renders the custom geometric `<BadgeEmb
 
 ### Coding
 - `first-hard` (Uncommon, `uncommon/first-hard.jpg`): stylized flame rising inside an angular emerald-and-silver hexagonal wave crest.
-- `hard-25` (Epic, `epic/hard-25.jpg`): angular lightning bolt fracturing inside a fortified amethyst-and-gunmetal double crest.
 - `hard-100` (Legendary, `legendary/hard-100.jpg`): monumental armored fortress shield with gilded twin wings and glowing core jewel.
 - `polyglot-3` (Rare, `rare/polyglot-3.jpg`): three interlocking geometric code-bracket rings inlaid with sapphire crystal.
 - `polyglot-5` (Epic, `epic/polyglot-5.jpg`): five-point globe lattice inlaid with amethyst prism facets.
@@ -67,7 +68,6 @@ Until capacity resets, the UI gracefully renders the custom geometric `<BadgeEmb
 ### Campus & Special
 - `first-assessment` (Common, `common/first-assessment.jpg`): sleek clipboard checkmark emblem in brushed steel.
 - `first-interview` (Uncommon, `uncommon/first-interview.jpg`): twin geometric dialogue crests inlaid with emerald crystal.
-- `hidden-master` (Exclusive, `exclusive/hidden-master.jpg`): bespoke floating platinum & obsidian crest with electric cyan crystal keyhole core.
 
 ### Developer Ranks (`public/achievements/developer-ranks/`)
 - `bronze.jpg` — hammered bronze chevron shield
