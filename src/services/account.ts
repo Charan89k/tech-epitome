@@ -64,6 +64,7 @@ export const EXPORT_HANDLED_SEPARATELY = {
   AIConversation: "Exported with its messages",
   InterviewSession: "Exported with its messages and evaluation",
   AssessmentAttempt: "Exported without scores, which may not be released yet",
+  Payment: "Exported separately with non-secret billing fields only",
 } as const;
 
 const SECRET_KEY = /hash|token|secret|password/i;
