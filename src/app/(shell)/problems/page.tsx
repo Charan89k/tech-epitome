@@ -69,13 +69,24 @@ export default async function ProblemsPage({
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const parsedPage = Number.parseInt(rawPage ?? "1", 10);
 
+  const sortRaw = Array.isArray(params.sort) ? params.sort[0] : params.sort;
+  const sort =
+    sortRaw === "difficulty" || sortRaw === "title" || sortRaw === "acceptance"
+      ? sortRaw
+      : "number";
+  const companySlug = Array.isArray(params.company)
+    ? params.company[0]
+    : params.company;
+
   const filters: Filters = {
     search: Array.isArray(params.q) ? params.q[0] : params.q,
     difficulty: multi<Difficulty>(params.difficulty, DIFFICULTIES),
     status: multi<ProblemStatus>(params.status, STATUSES),
     patternSlugs: strings(params.pattern),
     topicSlugs: strings(params.topic),
+    companySlug: companySlug && companySlug.length < 100 ? companySlug : undefined,
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
+    sort,
   };
 
   const [result, options] = await Promise.all([
@@ -126,7 +137,9 @@ export default async function ProblemsPage({
       filters.difficulty ||
       filters.status ||
       filters.patternSlugs ||
-      filters.topicSlugs
+      filters.topicSlugs ||
+      filters.companySlug ||
+      filters.sort !== "number"
   );
   const groups = narrowed ? [] : await listProblemsByPattern(user?.id);
   const everything = groups.flatMap((group) => group.problems);
@@ -154,7 +167,30 @@ export default async function ProblemsPage({
         />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_17rem]">
+      <nav
+        aria-label="Practice sections"
+        className="mt-4 flex flex-wrap gap-2"
+      >
+        {(
+          [
+            { href: "/daily", label: "Daily Challenge" },
+            { href: "/study-plans", label: "Study Plans" },
+            { href: "/lists", label: "My Lists" },
+            { href: "/companies", label: "Companies" },
+            { href: "/contests", label: "Contests" },
+          ] as const
+        ).map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_17rem]">
         <div className="min-w-0 space-y-3">
           <PageHeader
             title="Problems"

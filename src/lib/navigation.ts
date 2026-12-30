@@ -109,6 +109,24 @@ export const primaryNav: NavGroup[] = [
         description: "Curated MCQ, aptitude, SQL and coding practice questions",
       },
       {
+        title: "Study Plans",
+        href: "/study-plans",
+        icon: Route,
+        description: "Structured coding roadmaps built from our problem library",
+      },
+      {
+        title: "My Lists",
+        href: "/lists",
+        icon: Bookmark,
+        description: "Personal and shareable problem collections",
+      },
+      {
+        title: "Companies",
+        href: "/companies",
+        icon: Building2,
+        description: "Curated company interview preparation sets",
+      },
+      {
         title: "Daily Challenge",
         href: "/daily",
         icon: CalendarCheck,

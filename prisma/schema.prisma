@@ -3268,3 +3268,112 @@ model EmailOtpChallenge {
   @@index([expiresAt])
   @@map("email_otp_challenges")
 }
+
+// ===========================================================================
+// CODING PRACTICE ECOSYSTEM — Personal Lists, Learn Study Plans & Companies
+// ===========================================================================
+
+enum CompanyVerificationKind {
+  CURATED
+  COMMUNITY_REPORTED
+  VERIFIED
+}
+
+/// A learner's own ordered problem list (private or shareable public link).
+model ProblemList {
+  id          String   @id @default(cuid())
+  userId      String
+  slug        String   @unique
+  title       String
+  description String?  @db.Text
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items ProblemListItem[]
+
+  @@index([userId, updatedAt])
+  @@index([isPublic, updatedAt])
+  @@map("problem_lists")
+}
+
+model ProblemListItem {
+  listId    String
+  problemId String
+  position  Int      @default(0)
+  addedAt   DateTime @default(now())
+
+  list ProblemList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@id([listId, problemId])
+  @@index([problemId])
+  @@map("problem_list_items")
+}
+
+/// Structured Learn study plan referencing existing published Problem rows.
+/// Independent from Campus `/roadmaps`.
+model StudyPlan {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  description    String        @db.Text
+  level          CourseLevel   @default(BEGINNER)
+  estimatedHours Int?
+  prerequisites  String[]      @default([])
+  status         ContentStatus @default(DRAFT)
+  sortOrder      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  items StudyPlanItem[]
+
+  @@index([status, sortOrder])
+  @@map("study_plans")
+}
+
+model StudyPlanItem {
+  planId      String
+  problemId   String
+  moduleTitle String
+  moduleOrder Int    @default(0)
+  position    Int    @default(0)
+
+  plan StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, problemId])
+  @@index([problemId])
+  @@map("study_plan_items")
+}
+
+/// Learn company-wise preparation collection (independent from Campus
+/// `RecruiterCompany` CRM). Never fabricates interview frequencies.
+model CompanyCollection {
+  id               String                  @id @default(cuid())
+  slug             String                  @unique
+  name             String
+  description      String?                 @db.Text
+  verificationKind CompanyVerificationKind @default(CURATED)
+  sourceNote       String?
+  status           ContentStatus           @default(PUBLISHED)
+  sortOrder        Int                     @default(0)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  problems CompanyCollectionProblem[]
+
+  @@index([status, sortOrder])
+  @@map("company_collections")
+}
+
+model CompanyCollectionProblem {
+  companyId String
+  problemId String
+  note      String?
+  position  Int     @default(0)
+
+  company CompanyCollection @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, problemId])
+  @@index([problemId])
+  @@map("company_collection_problems")
+}

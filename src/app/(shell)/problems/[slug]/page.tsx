@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Target } from "lucide-react";
 
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
+import { AddToListButton } from "@/components/problems/add-to-list-button";
 import { BookmarkButton } from "@/components/library/bookmark-button";
 import { Highlightable } from "@/components/learning/highlightable";
 import { NoteEditor } from "@/components/library/note-editor";
@@ -31,6 +32,7 @@ import { inputStep, parseWireInput } from "@/lib/trace/wire";
 import { route } from "@/lib/utils";
 import { listHighlightsFor } from "@/services/highlights";
 import { getNoteFor, isBookmarked } from "@/services/library";
+import { getListsForProblemPicker } from "@/services/problem-lists";
 import { getProblem } from "@/services/problems";
 import { isSolutionHeld } from "@/services/solution-hold";
 import type { ContentBlock } from "@/types/content";
@@ -111,27 +113,18 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
     signedIn: Boolean(user),
   };
 
-  const bookmarked = user
-    ? await isBookmarked({
-        userId: user.id,
-        entityType: "PROBLEM",
-        entityId: problem.id,
-      })
-    : false;
-  const note = user
-    ? await getNoteFor({
-        userId: user.id,
-        entityType: "PROBLEM",
-        entityId: problem.id,
-      })
-    : null;
-  const highlights = user
-    ? await listHighlightsFor({
-        userId: user.id,
-        entityType: "PROBLEM",
-        entityId: problem.id,
-      })
-    : [];
+  const [bookmarked, note, highlights, userLists] = user
+    ? await Promise.all([
+        isBookmarked({ userId: user.id, entityType: "PROBLEM", entityId: problem.id }),
+        getNoteFor({ userId: user.id, entityType: "PROBLEM", entityId: problem.id }),
+        listHighlightsFor({
+          userId: user.id,
+          entityType: "PROBLEM",
+          entityId: problem.id,
+        }),
+        getListsForProblemPicker(user.id, problem.id),
+      ])
+    : [false, null, [], []];
 
   const description = (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -147,7 +140,13 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
               Solved
             </Badge>
           )}
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <AddToListButton
+              problemId={problem.id}
+              initialLists={userLists}
+              signedIn={Boolean(user)}
+              problemPath={`/problems/${problem.slug}`}
+            />
             <BookmarkButton
               entityType="PROBLEM"
               entityId={problem.id}

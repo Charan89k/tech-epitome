@@ -51,6 +51,7 @@ const OWN_ROWS = {
   CommunityModerator: (args: FindArgs) => prisma.communityModerator.findMany(args),
   CommunityRestriction: (args: FindArgs) => prisma.communityRestriction.findMany(args),
   Subscription: (args: FindArgs) => prisma.subscription.findMany(args),
+  ProblemList: (args: FindArgs) => prisma.problemList.findMany(args),
 };
 
 type FindArgs = { where: { userId: string }; take: number };

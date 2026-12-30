@@ -31,6 +31,7 @@ const TABS = [
   { href: "/admin/institutions", label: "Institutions" },
   { href: "/admin/content", label: "Content" },
   { href: "/admin/questions", label: "Questions" },
+  { href: "/admin/practice", label: "Practice" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/contests", label: "Contests" },
   { href: "/admin/aptitude", label: "Aptitude" },

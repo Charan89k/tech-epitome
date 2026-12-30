@@ -6,6 +6,7 @@ import type { Difficulty, Language, ProblemStatus } from "@/generated/prisma/enu
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Signature } from "@/lib/code-execution/signature";
+import { computeAcceptanceRate } from "@/lib/practice/metrics";
 
 /**
  * Problem catalogue reads.
@@ -22,11 +23,13 @@ export type ProblemFilters = {
   topicSlugs?: string[];
   /** Narrows to the problems recommended by one preparation track. */
   prepTrackSlug?: string;
+  /** Narrows to problems linked to a Learn company collection. */
+  companySlug?: string;
   /** Requires a signed-in user; ignored otherwise. */
   status?: ProblemStatus[];
   page?: number;
   perPage?: number;
-  sort?: "number" | "difficulty" | "title";
+  sort?: "number" | "difficulty" | "title" | "acceptance";
 };
 
 export type ProblemListItem = {
@@ -39,6 +42,8 @@ export type ProblemListItem = {
   topics: { slug: string; name: string }[];
   status: ProblemStatus;
   bookmarked: boolean;
+  acceptanceRate: number | null;
+  submissionCount: number;
 };
 
 export type ProblemListResult = {
@@ -50,6 +55,33 @@ export type ProblemListResult = {
 };
 
 export const DEFAULT_PER_PAGE = 25;
+
+async function loadAcceptanceStats(problemIds: string[]) {
+  if (problemIds.length === 0) {
+    return {
+      totalMap: new Map<string, number>(),
+      acceptedMap: new Map<string, number>(),
+    };
+  }
+  const [totalSubmissions, acceptedSubmissions] = await Promise.all([
+    prisma.submission.groupBy({
+      by: ["problemId"],
+      where: { problemId: { in: problemIds } },
+      _count: { _all: true },
+    }),
+    prisma.submission.groupBy({
+      by: ["problemId"],
+      where: { problemId: { in: problemIds }, status: "ACCEPTED" },
+      _count: { _all: true },
+    }),
+  ]);
+  return {
+    totalMap: new Map(totalSubmissions.map((r) => [r.problemId, r._count._all])),
+    acceptedMap: new Map(
+      acceptedSubmissions.map((r) => [r.problemId, r._count._all])
+    ),
+  };
+}
 
 export async function listProblems(
   filters: ProblemFilters,
@@ -84,6 +116,15 @@ export async function listProblems(
 
   if (filters.prepTrackSlug) {
     where.prepTracks = { some: { track: { slug: filters.prepTrackSlug } } };
+  }
+
+  if (filters.companySlug) {
+    const company = await prisma.companyCollection.findFirst({
+      where: { slug: filters.companySlug, status: "PUBLISHED" },
+      select: { problems: { select: { problemId: true } } },
+    });
+    const ids = company ? company.problems.map((p) => p.problemId) : [];
+    where.id = { in: ids };
   }
 
   // Status is per-user, so it can only be applied when there is a user.
@@ -147,25 +188,23 @@ export async function listProblems(
     }),
   ]);
 
-  // Bookmarks are polymorphic, so they cannot be joined in the query above.
-  // One extra query for the page's ids, rather than N.
-  const bookmarkedIds = userId
-    ? new Set(
-        (
-          await prisma.bookmark.findMany({
-            where: {
-              userId,
-              entityType: "PROBLEM",
-              entityId: { in: rows.map((r) => r.id) },
-            },
+  const pageIds = rows.map((r) => r.id);
+  const [bookmarkedIds, acceptance] = await Promise.all([
+    userId && pageIds.length > 0
+      ? prisma.bookmark
+          .findMany({
+            where: { userId, entityType: "PROBLEM", entityId: { in: pageIds } },
             select: { entityId: true },
           })
-        ).map((b) => b.entityId)
-      )
-    : new Set<string>();
+          .then((list) => new Set(list.map((b) => b.entityId)))
+      : Promise.resolve(new Set<string>()),
+    loadAcceptanceStats(pageIds),
+  ]);
 
-  return {
-    items: rows.map((row) => ({
+  const items: ProblemListItem[] = rows.map((row) => {
+    const submissionCount = acceptance.totalMap.get(row.id) ?? 0;
+    const acceptedCount = acceptance.acceptedMap.get(row.id) ?? 0;
+    return {
       id: row.id,
       number: row.number,
       slug: row.slug,
@@ -177,7 +216,17 @@ export async function listProblems(
         (Array.isArray(row.progress) ? row.progress[0]?.status : undefined) ??
         "NOT_STARTED",
       bookmarked: bookmarkedIds.has(row.id),
-    })),
+      acceptanceRate: computeAcceptanceRate(acceptedCount, submissionCount),
+      submissionCount,
+    };
+  });
+
+  if (filters.sort === "acceptance") {
+    items.sort((a, b) => (b.acceptanceRate ?? -1) - (a.acceptanceRate ?? -1));
+  }
+
+  return {
+    items,
     total,
     page,
     perPage,
@@ -187,7 +236,7 @@ export async function listProblems(
 
 /** Filter options for the problems page, with live counts. */
 export const getProblemFilterOptions = cache(async () => {
-  const [patterns, topics, difficultyCounts] = await Promise.all([
+  const [patterns, topics, difficultyCounts, companies] = await Promise.all([
     prisma.pattern.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { order: "asc" },
@@ -210,6 +259,15 @@ export const getProblemFilterOptions = cache(async () => {
       where: { status: "PUBLISHED" },
       _count: true,
     }),
+    prisma.companyCollection.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        slug: true,
+        name: true,
+        _count: { select: { problems: true } },
+      },
+    }),
   ]);
 
   return {
@@ -219,6 +277,9 @@ export const getProblemFilterOptions = cache(async () => {
     topics: topics
       .filter((t) => t._count.problems > 0)
       .map((t) => ({ slug: t.slug, name: t.name, count: t._count.problems })),
+    companies: companies
+      .filter((c) => c._count.problems > 0)
+      .map((c) => ({ slug: c.slug, name: c.name, count: c._count.problems })),
     difficulty: (["EASY", "MEDIUM", "HARD"] as const).map((level) => ({
       value: level,
       count: difficultyCounts.find((d) => d.difficulty === level)?._count ?? 0,
@@ -453,20 +514,18 @@ export async function listProblemsByPattern(userId?: string): Promise<PatternGro
     },
   });
 
-  const bookmarkedIds = userId
-    ? new Set(
-        (
-          await prisma.bookmark.findMany({
-            where: {
-              userId,
-              entityType: "PROBLEM",
-              entityId: { in: rows.map((r) => r.id) },
-            },
+  const rowIds = rows.map((r) => r.id);
+  const [bookmarkedIds, acceptance] = await Promise.all([
+    userId && rowIds.length > 0
+      ? prisma.bookmark
+          .findMany({
+            where: { userId, entityType: "PROBLEM", entityId: { in: rowIds } },
             select: { entityId: true },
           })
-        ).map((b) => b.entityId)
-      )
-    : new Set<string>();
+          .then((list) => new Set(list.map((b) => b.entityId)))
+      : Promise.resolve(new Set<string>()),
+    loadAcceptanceStats(rowIds),
+  ]);
 
   const groups = new Map<string, PatternGroup & { order: number }>();
   for (const row of rows) {
@@ -483,6 +542,8 @@ export async function listProblemsByPattern(userId?: string): Promise<PatternGro
     }
     const signature = (row.harnessCode as { signature?: Signature } | null)?.signature;
     const firstParam = signature?.params[0];
+    const submissionCount = acceptance.totalMap.get(row.id) ?? 0;
+    const acceptedCount = acceptance.acceptedMap.get(row.id) ?? 0;
     groups.get(key)!.problems.push({
       id: row.id,
       number: row.number,
@@ -498,6 +559,8 @@ export async function listProblemsByPattern(userId?: string): Promise<PatternGro
         (Array.isArray(row.progress) ? row.progress[0]?.status : undefined) ??
         "NOT_STARTED",
       bookmarked: bookmarkedIds.has(row.id),
+      acceptanceRate: computeAcceptanceRate(acceptedCount, submissionCount),
+      submissionCount,
       inputShape: firstParam ? (SHAPE_OF[firstParam] ?? null) : null,
     });
   }

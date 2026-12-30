@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bookmark, CheckCircle2, Circle, CircleDashed } from "lucide-react";
 
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
+import { formatAcceptanceRate } from "@/lib/practice/metrics";
 import type { ProblemListItem } from "@/services/problems";
 import { cn, route } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export function ProblemRow({ problem }: { problem: ProblemListItem }) {
   return (
     <Link
       href={route(`/problems/${problem.slug}`)}
-      className="hover:bg-accent/40 group grid grid-cols-[1.75rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors sm:grid-cols-[1.75rem_2rem_1fr_auto]"
+      className="hover:bg-accent/40 group grid grid-cols-[1.75rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors sm:grid-cols-[1.75rem_2rem_1fr_4.5rem_auto]"
     >
       <StatusIcon status={problem.status} />
 
@@ -52,9 +53,20 @@ export function ProblemRow({ problem }: { problem: ProblemListItem }) {
         )}
       </span>
 
+      <span
+        className="text-muted-foreground hidden text-right font-mono text-xs tabular-nums sm:block"
+        title={
+          problem.submissionCount > 0
+            ? `${problem.submissionCount} submission${problem.submissionCount === 1 ? "" : "s"}`
+            : "No submissions yet"
+        }
+      >
+        {formatAcceptanceRate(problem.acceptanceRate)}
+      </span>
+
       <DifficultyBadge
         difficulty={problem.difficulty}
-        className="col-start-3 row-start-1 justify-self-end sm:col-start-4"
+        className="col-start-3 row-start-1 justify-self-end sm:col-start-5"
       />
     </Link>
   );
