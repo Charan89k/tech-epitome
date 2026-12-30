@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ConsoleEmailProvider, RejectingEmailProvider } from "./console";
 import { ResendProvider } from "./resend";
-import { reviewReminderEmail } from "./templates";
+import { reviewReminderEmail, welcomeEmail } from "./templates";
 import { isSendableAddress, sanitiseHeaderValue } from "./types";
 
 /**
@@ -288,5 +288,27 @@ describe("the rejecting provider", () => {
   it("exists so the failure path is exercised for real", async () => {
     const result = await new RejectingEmailProvider().send();
     expect(result.status).toBe("rejected");
+  });
+});
+
+describe("the welcome email template", () => {
+  it("greets the user, links dashboard and security, and escapes HTML", () => {
+    const message = welcomeEmail({
+      email: "new@example.test",
+      name: '<img src=x onerror=1>Ada',
+    });
+    expect(message.subject).toBe("Welcome to Tech Epitome");
+    expect(message.text).toContain("Welcome, <img src=x onerror=1>Ada!");
+    expect(message.text).toContain("info@techepitome.in");
+    expect(message.text).toMatch(/\/dashboard/);
+    expect(message.text).toMatch(/\/settings\/security/);
+    expect(message.html).not.toContain("<img src=x");
+    expect(message.html).toContain("&lt;img src=x onerror=1&gt;Ada");
+  });
+
+  it("handles missing name gracefully", () => {
+    const message = welcomeEmail({ email: "new@example.test", name: null });
+    expect(message.text).toContain("Welcome to Tech Epitome!");
+    expect(message.text).not.toContain("null");
   });
 });

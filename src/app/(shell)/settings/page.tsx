@@ -127,6 +127,27 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
       <section className="mt-8 grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <div className="lg:pt-4">
+          <h2 className="text-base font-semibold">Security &amp; sign-in</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Email OTP two-factor authentication, password status, and linked providers.
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <p className="text-sm font-medium">Authentication &amp; 2FA</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Manage Google/GitHub connections and Email OTP verification from
+              info@techepitome.in.
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline" className="shrink-0">
+            <Link href="/settings/security">Manage security</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="mt-8 grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <div className="lg:pt-4">
           <h2 className="text-base font-semibold">Plan &amp; billing</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Learn subscription status, ad-free access, and payment history.

@@ -53,6 +53,15 @@ function isProtected(pathname: string): boolean {
 export default auth((request) => {
   const { pathname, search } = request.nextUrl;
   const signedIn = Boolean(request.auth);
+  const mfaPending = Boolean(request.auth?.user?.mfaPending);
+
+  // Never let an OAuth session waiting for Email OTP 2FA reach protected routes.
+  if (mfaPending && isProtected(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/verify-otp";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
 
   if (!signedIn && isProtected(pathname)) {
     const url = request.nextUrl.clone();
@@ -65,7 +74,7 @@ export default auth((request) => {
   // the proxy still sees as valid; showing the login page is the only way
   // out of that state, so it must not bounce back to the dashboard.
   const sessionEnded = request.nextUrl.searchParams.get("ended") === "1";
-  if (signedIn && !sessionEnded && AUTH_PAGES.includes(pathname)) {
+  if (signedIn && !mfaPending && !sessionEnded && AUTH_PAGES.includes(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

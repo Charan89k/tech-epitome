@@ -65,6 +65,7 @@ export const EXPORT_HANDLED_SEPARATELY = {
   InterviewSession: "Exported with its messages and evaluation",
   AssessmentAttempt: "Exported without scores, which may not be released yet",
   Payment: "Exported separately with non-secret billing fields only",
+  EmailOtpChallenge: "Short-lived 2FA challenge hashes; excluded for security",
 } as const;
 
 const SECRET_KEY = /hash|token|secret|password/i;

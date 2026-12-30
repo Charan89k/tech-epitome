@@ -99,8 +99,19 @@ const serverSchema = z.object({
   // the mock AI provider. `resend` needs both of the values below.
   EMAIL_PROVIDER: z.enum(["resend", "console"]).default("console"),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
-  /** The verified sender. `Tech Epitome <noreply@example.com>` is fine. */
-  EMAIL_FROM: z.string().default("Tech Epitome <noreply@techepitome.local>"),
+  /** The verified sender. Defaults to info@techepitome.in for auth & OTP mail. */
+  EMAIL_FROM: z.string().default("Tech Epitome <info@techepitome.in>"),
+
+  // --- Email OTP Two-Factor Authentication ----------------------------------
+  // Set "true" to make Email OTP mandatory for ALL accounts (Email/Password,
+  // Google, and GitHub). Individual users can also opt in via /settings/security.
+  AUTH_EMAIL_OTP_REQUIRED: z
+    .enum(["true", "false"])
+    .optional()
+    .default("false"),
+  AUTH_OTP_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
+  AUTH_OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().min(15).max(300).default(60),
+  AUTH_OTP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
 
   /**
    * Set on any deployment running more than one instance. When true and

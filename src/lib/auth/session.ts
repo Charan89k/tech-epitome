@@ -37,6 +37,8 @@ export type CurrentUser = {
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth();
   if (!session?.user?.id) return null;
+  // An OAuth sign-in awaiting Email OTP 2FA is NOT an authenticated session.
+  if (session.user.mfaPending) return null;
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },

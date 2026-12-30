@@ -322,4 +322,8 @@ export const RATE_LIMITS = {
   BILLING_CANCEL: { limit: 10, windowMs: 60 * 60_000 },
   /** Incoming Razorpay webhooks, per IP. High enough for burst retries. */
   BILLING_WEBHOOK: { limit: 300, windowMs: 60_000 },
+  /** OTP verification attempts, per challenge and per IP. */
+  AUTH_OTP_VERIFY: { limit: 15, windowMs: 10 * 60_000 },
+  /** OTP resend/send requests, per user and per IP. */
+  AUTH_OTP_SEND: { limit: 8, windowMs: 15 * 60_000 },
 } as const;

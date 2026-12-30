@@ -565,7 +565,10 @@ model User {
   suspendedAt    DateTime?
   /// Stamped into the JWT at sign-in. Bumping it (suspension, sign out
   /// everywhere) invalidates every token minted before.
-  sessionVersion Int        @default(0)
+  sessionVersion   Int        @default(0)
+  /// When true, every sign-in (Email/Password, Google, GitHub) requires a
+  /// 6-digit email OTP challenge before a full session is granted.
+  twoFactorEnabled Boolean    @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3234,4 +3237,34 @@ model CmsImportJob {
   @@index([createdAt])
   @@index([institutionId, createdAt])
   @@map("cms_import_jobs")
+}
+
+// ===========================================================================
+// EMAIL OTP TWO-FACTOR AUTHENTICATION
+// ===========================================================================
+
+model EmailOtpChallenge {
+  id                 String    @id @default(cuid())
+  userId             String
+  /// Random opaque cookie binding token (SHA-256 hex digest — never plaintext).
+  challengeTokenHash String    @unique
+  /// HMAC-SHA256 digest of `${id}:${code}` keyed with AUTH_SECRET.
+  codeHash           String
+  /// "credentials" | "google" | "github" | "link"
+  provider           String    @default("credentials")
+  purpose            String    @default("SIGNIN_2FA")
+  redirectTo         String    @default("/dashboard")
+  attempts           Int       @default(0)
+  maxAttempts        Int       @default(5)
+  expiresAt          DateTime
+  resendAfter        DateTime
+  consumedAt         DateTime?
+  invalidatedAt      DateTime?
+  ipAddress          String?
+  userAgent          String?
+  createdAt          DateTime  @default(now())
+
+  @@index([userId, purpose, consumedAt])
+  @@index([expiresAt])
+  @@map("email_otp_challenges")
 }

@@ -5,11 +5,18 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { authConfig } from "@/lib/auth/config";
+import { verifyOtpCompletionProof } from "@/lib/auth/otp";
 import { verifyPassword } from "@/lib/auth/password";
 import { prisma } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { clientIpFromHeaders } from "@/lib/request-context";
 import { credentialsSchema } from "@/lib/validation/auth";
+import {
+  createAndSendEmailOtpChallenge,
+  sendWelcomeEmail,
+  userRequiresEmailOtp,
+} from "@/services/email-otp";
 
 /**
  * Thrown from `authorize` when the attempt is over the sign-in limit.
@@ -107,6 +114,58 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
+
+    // Internal one-time proof provider: mints the final JWT strictly AFTER a
+    // credentials Email OTP challenge has been atomically consumed in Postgres.
+    Credentials({
+      id: "otp-proof",
+      name: "Verified Email OTP",
+      credentials: {
+        proof: { label: "Proof", type: "text" },
+      },
+      async authorize(raw) {
+        const proof = typeof raw?.proof === "string" ? raw.proof : "";
+        if (!proof) return null;
+        const verified = verifyOtpCompletionProof(proof, getEnv().AUTH_SECRET);
+        if (!verified) return null;
+
+        const challenge = await prisma.emailOtpChallenge.findUnique({
+          where: { id: verified.challengeId },
+          select: { userId: true, consumedAt: true, invalidatedAt: true },
+        });
+        if (
+          !challenge ||
+          challenge.userId !== verified.userId ||
+          !challenge.consumedAt ||
+          challenge.invalidatedAt
+        ) {
+          return null;
+        }
+
+        const user = await prisma.user.findUnique({
+          where: { id: verified.userId },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            role: true,
+            status: true,
+            sessionVersion: true,
+          },
+        });
+        if (!user || user.status !== "ACTIVE") return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+          sessionVersion: user.sessionVersion,
+        };
+      },
+    }),
   ],
 
   callbacks: {
@@ -119,6 +178,65 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn(params) {
       if (params.user?.status === "SUSPENDED") return false;
       return authConfig.callbacks.signIn(params);
+    },
+
+    /**
+     * Enforces mandatory Email OTP 2FA for Google & GitHub OAuth sign-ins
+     * when AUTH_EMAIL_OTP_REQUIRED="true" or user.twoFactorEnabled === true.
+     * Clears `mfaPending` ONLY after DB confirms `consumedAt IS NOT NULL`.
+     */
+    async jwt(params) {
+      const token = authConfig.callbacks.jwt(params);
+      const { user, account, trigger, session } = params;
+
+      if (
+        user?.id &&
+        account &&
+        (account.provider === "google" || account.provider === "github")
+      ) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { id: true, email: true, name: true, twoFactorEnabled: true },
+        });
+        if (dbUser && userRequiresEmailOtp(dbUser)) {
+          const challenge = await createAndSendEmailOtpChallenge({
+            userId: dbUser.id,
+            email: dbUser.email,
+            name: dbUser.name,
+            provider: account.provider,
+            redirectTo: "/dashboard",
+          });
+          token.mfaPending = true;
+          token.mfaChallengeId = challenge.challengeId;
+        } else {
+          token.mfaPending = false;
+          token.mfaChallengeId = null;
+        }
+      }
+
+      if (
+        trigger === "update" &&
+        token.mfaPending &&
+        typeof token.mfaChallengeId === "string" &&
+        typeof (session as { mfaCompleted?: unknown } | undefined)?.mfaCompleted ===
+          "boolean"
+      ) {
+        const consumed = await prisma.emailOtpChallenge.findUnique({
+          where: { id: token.mfaChallengeId },
+          select: { userId: true, consumedAt: true, invalidatedAt: true },
+        });
+        if (
+          consumed &&
+          consumed.userId === token.id &&
+          consumed.consumedAt &&
+          !consumed.invalidatedAt
+        ) {
+          token.mfaPending = false;
+          token.mfaChallengeId = null;
+        }
+      }
+
+      return token;
     },
   },
 
@@ -135,6 +253,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         create: { userId: user.id },
         update: {},
       });
+      // When Email OTP is NOT gating this login, send the welcome email right
+      // after first account creation. When Email OTP IS required, the OTP
+      // completion handler sends it after login finishes.
+      if (user.email && !userRequiresEmailOtp({})) {
+        void sendWelcomeEmail({
+          userId: user.id,
+          email: user.email,
+          name: user.name,
+        });
+      }
     },
 
     /**
