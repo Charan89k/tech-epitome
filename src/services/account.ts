@@ -54,6 +54,8 @@ const OWN_ROWS = {
   ProblemList: (args: FindArgs) => prisma.problemList.findMany(args),
   XpLedger: (args: FindArgs) => prisma.xpLedger.findMany(args),
   UserQuestCompletion: (args: FindArgs) => prisma.userQuestCompletion.findMany(args),
+  EpiBitTransaction: (args: FindArgs) => prisma.epiBitTransaction.findMany(args),
+  UserHintPurchase: (args: FindArgs) => prisma.userHintPurchase.findMany(args),
 };
 
 type FindArgs = { where: { userId: string }; take: number };

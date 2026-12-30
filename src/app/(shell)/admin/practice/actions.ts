@@ -13,6 +13,7 @@ import {
   adminCreateCompany,
   adminDeleteCompany,
 } from "@/services/companies";
+import { adminUpdateEpiBitsConfig } from "@/services/epibits";
 import {
   adminAddStudyPlanItem,
   adminCreateStudyPlan,
@@ -118,4 +119,23 @@ export async function deleteCompanyAction(id: string) {
   await adminDeleteCompany(id);
   revalidatePath("/admin/practice");
   revalidatePath("/companies");
+}
+
+export async function updateEpiBitsConfigAction(formData: FormData) {
+  await requireAdmin();
+  const toNonNegInt = (key: string) => {
+    const raw = Number.parseInt(String(formData.get(key) ?? ""), 10);
+    return Number.isFinite(raw) && raw >= 0 ? raw : undefined;
+  };
+  await adminUpdateEpiBitsConfig({
+    solveReward: toNonNegInt("solveReward"),
+    dailyChallengeBonus: toNonNegInt("dailyChallengeBonus"),
+    weeklyQuestBonus: toNonNegInt("weeklyQuestBonus"),
+    hint1Cost: toNonNegInt("hint1Cost"),
+    hint2Cost: toNonNegInt("hint2Cost"),
+    hint3Cost: toNonNegInt("hint3Cost"),
+  });
+  revalidatePath("/admin/practice");
+  revalidatePath("/problems");
+  revalidatePath("/achievements");
 }

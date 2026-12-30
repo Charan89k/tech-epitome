@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
+import { EpiBitsBadge } from "@/components/gamification/epibits-badge";
 import { PageHeader } from "@/components/common/page-header";
 import { StatTile } from "@/components/common/stat-tile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -47,7 +48,13 @@ export default async function ProfilePage() {
   const summary = await getProgressSummary(user.id);
   const profile = await prisma.profile.findUnique({
     where: { userId: user.id },
-    select: { username: true, bio: true, targetRole: true, createdAt: true },
+    select: {
+      username: true,
+      bio: true,
+      targetRole: true,
+      createdAt: true,
+      epibitsBalance: true,
+    },
   });
   const recentActivity = await prisma.activityEvent.findMany({
     where: { userId: user.id },
@@ -106,6 +113,7 @@ export default async function ProfilePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
+          <EpiBitsBadge balance={profile?.epibitsBalance ?? 0} />
           {profile?.createdAt && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarDays className="size-3.5" aria-hidden="true" />

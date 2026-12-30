@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Route, Trash2 } from "lucide-react";
+import { Building2, Coins, Route, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { LEVEL_LABELS, VERIFICATION_LABELS } from "@/lib/practice/metrics";
 import { adminListCompanies } from "@/services/companies";
+import { getEpiBitsConfig } from "@/services/epibits";
 import { adminListStudyPlans } from "@/services/study-plans";
 
 import {
@@ -20,15 +21,17 @@ import {
   deleteCompanyAction,
   deleteStudyPlanAction,
   toggleStudyPlanStatusAction,
+  updateEpiBitsConfigAction,
 } from "./actions";
 
 export const metadata: Metadata = { title: "Practice CMS" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPracticePage() {
-  const [plans, companies] = await Promise.all([
+  const [plans, companies, epibitsConfig] = await Promise.all([
     adminListStudyPlans(),
     adminListCompanies(),
+    getEpiBitsConfig(),
   ]);
 
   return (
@@ -275,6 +278,89 @@ export default async function AdminPracticePage() {
             </ul>
           </div>
         )}
+      </section>
+
+      {/* EpiBits & Progressive Hint Economy */}
+      <section className="space-y-5">
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+          <h3 className="flex items-center gap-2 text-base font-semibold">
+            <Coins className="size-4 text-primary" aria-hidden="true" />
+            EpiBits (EB) &amp; hint economy
+          </h3>
+        </div>
+        <form
+          action={updateEpiBitsConfigAction}
+          className="space-y-4 rounded-xl border border-border bg-card p-5"
+        >
+          <p className="text-xs text-muted-foreground">
+            Server-authoritative rewards and progressive hint costs. Changes apply
+            immediately to future awards and unlocks without modifying existing
+            ledger records.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1">
+              <Label htmlFor="eb-solve" className="text-xs">Solve reward (EB)</Label>
+              <Input
+                id="eb-solve"
+                name="solveReward"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.solveReward}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="eb-daily" className="text-xs">Daily challenge bonus (EB)</Label>
+              <Input
+                id="eb-daily"
+                name="dailyChallengeBonus"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.dailyChallengeBonus}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="eb-weekly" className="text-xs">Weekly quest bonus (EB)</Label>
+              <Input
+                id="eb-weekly"
+                name="weeklyQuestBonus"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.weeklyQuestBonus}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="eb-h1" className="text-xs">Hint 1 cost (Gentle Nudge)</Label>
+              <Input
+                id="eb-h1"
+                name="hint1Cost"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.hint1Cost}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="eb-h2" className="text-xs">Hint 2 cost (Approach)</Label>
+              <Input
+                id="eb-h2"
+                name="hint2Cost"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.hint2Cost}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="eb-h3" className="text-xs">Hint 3 cost (Detailed Guidance)</Label>
+              <Input
+                id="eb-h3"
+                name="hint3Cost"
+                type="number"
+                min={0}
+                defaultValue={epibitsConfig.hint3Cost}
+              />
+            </div>
+          </div>
+          <Button type="submit" size="sm">Save EpiBits settings</Button>
+        </form>
       </section>
     </div>
   );

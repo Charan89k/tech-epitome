@@ -691,6 +691,8 @@ model Profile {
   currentStreak  Int     @default(0)
   longestStreak  Int     @default(0)
   totalXp        Int     @default(0)
+  epibitsBalance Int     @default(0)
+  timezone       String  @default("UTC")
   studySeconds   Int     @default(0)
   problemsSolved Int     @default(0)
   easySolved     Int     @default(0)
@@ -1568,6 +1570,57 @@ model UserQuestCompletion {
   @@unique([userId, questSlug, periodKey])
   @@index([userId, completedAt])
   @@map("user_quest_completions")
+}
+
+// ===========================================================================
+// EPIBITS (EB) VIRTUAL CURRENCY & PROGRESSIVE HINT ECONOMY
+// ===========================================================================
+
+/// Immutable, append-only EpiBits ledger. `sourceKey` prevents duplicate
+/// earnings or charges. Never updated or deleted by user actions.
+model EpiBitTransaction {
+  id           String   @id @default(cuid())
+  userId       String
+  sourceKey    String   @unique
+  /// "SOLVE" | "DAILY_BONUS" | "QUEST_BONUS" | "EVENT" | "HINT_PURCHASE" | "ADMIN_ADJUST"
+  kind         String
+  /// Positive for earning, negative for spending.
+  amount       Int
+  balanceAfter Int
+  reason       String
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("epibit_transactions")
+}
+
+/// Configurable server-side reward & hint cost settings (managed in Admin CMS).
+model EpiBitRewardConfig {
+  id                  String   @id @default("default")
+  solveReward         Int      @default(1)
+  dailyChallengeBonus Int      @default(3)
+  weeklyQuestBonus    Int      @default(5)
+  hint1Cost           Int      @default(2)
+  hint2Cost           Int      @default(4)
+  hint3Cost           Int      @default(6)
+  updatedAt           DateTime @updatedAt
+
+  @@map("epibit_reward_configs")
+}
+
+/// Records permanent unlock of a progressive hint for a user on a problem.
+/// Reopening an already purchased hint is always free.
+model UserHintPurchase {
+  id          String   @id @default(cuid())
+  userId      String
+  problemId   String
+  hintOrder   Int
+  costEb      Int
+  purchasedAt DateTime @default(now())
+
+  @@unique([userId, problemId, hintOrder])
+  @@index([userId, problemId])
+  @@map("user_hint_purchases")
 }
 
 // ===========================================================================

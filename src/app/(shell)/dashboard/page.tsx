@@ -22,6 +22,7 @@ import {
 } from "@/components/dashboard/learner-panels";
 import { Bar, Panel } from "@/components/dashboard/panel";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
+import { EpiBitsBadge } from "@/components/gamification/epibits-badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatTile } from "@/components/common/stat-tile";
 import { MiniDiagram } from "@/components/marketing/mini-diagrams";
@@ -30,6 +31,7 @@ import { requireUser } from "@/lib/auth/session";
 import { hasCampusAccess } from "@/lib/campus-access";
 import { cn, route } from "@/lib/utils";
 import { getDashboardData } from "@/services/dashboard";
+import { getUserEpiBitsSummary } from "@/services/epibits";
 import {
   getActivityCalendar,
   getCourseProgress,
@@ -70,10 +72,11 @@ const LANGUAGE_LABEL: Record<string, string> = {
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const [data, summary, campusMember] = await Promise.all([
+  const [data, summary, campusMember, epibits] = await Promise.all([
     getDashboardData(user.id),
     getProgressSummary(user.id),
     hasCampusAccess(user),
+    getUserEpiBitsSummary(user.id),
   ]);
   const calendar = await getActivityCalendar(user.id);
   const courses = await getCourseProgress(user.id);
@@ -97,6 +100,12 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/achievements">
+            <EpiBitsBadge balance={epibits.balance} />
+          </Link>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/leaderboard?tab=daily">Daily Streakers</Link>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/questions">Question bank</Link>
           </Button>

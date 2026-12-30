@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Award, Flame, ShieldCheck, Trophy } from "lucide-react";
 
 import { AchievementsBrowser } from "@/components/achievements/achievements-browser";
+import { EpiBitsBadge } from "@/components/gamification/epibits-badge";
 import { PageHeader } from "@/components/common/page-header";
 import { StatTile } from "@/components/common/stat-tile";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { RARITIES, RARITY_META } from "@/lib/gamification/engine";
 import { site } from "@/lib/site";
+import { getUserEpiBitsSummary } from "@/services/epibits";
 import { getGamificationOverview, getUserQuests } from "@/services/gamification";
 
 export const metadata: Metadata = {
@@ -21,13 +23,14 @@ export const dynamic = "force-dynamic";
 
 export default async function AchievementsPage() {
   const user = await requireUser("/achievements");
-  const [overview, quests, profile] = await Promise.all([
+  const [overview, quests, profile, epibits] = await Promise.all([
     getGamificationOverview(user.id),
     getUserQuests(user.id),
     prisma.profile.findUnique({
       where: { userId: user.id },
       select: { username: true, publicProfile: true },
     }),
+    getUserEpiBitsSummary(user.id),
   ]);
 
   const baseUrl = site.url.replace(/\/$/, "");
@@ -42,9 +45,15 @@ export default async function AchievementsPage() {
         title="Achievements & developer identity"
         description="Earn verified badges, XP, levels, developer rank, and shareable Tech Epitome cards from real submissions, streaks, courses, and contests."
         actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href="/profile">View profile</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <EpiBitsBadge balance={epibits.balance} />
+            <Button asChild variant="outline" size="sm">
+              <Link href="/leaderboard?tab=daily">Daily Streakers</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/profile">View profile</Link>
+            </Button>
+          </div>
         }
       />
 
@@ -223,6 +232,51 @@ export default async function AchievementsPage() {
           initialAchievements={overview.achievements}
           baseUrl={baseUrl}
         />
+      </section>
+
+      {/* EpiBits Ledger */}
+      <section className="mt-10 rounded-xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold">EpiBits (EB) ledger</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Earned: +{epibits.totalEarned} EB · Spent: {epibits.totalSpent} EB ·
+              Immutable server-verified history.
+            </p>
+          </div>
+          <EpiBitsBadge balance={epibits.balance} />
+        </div>
+        {epibits.transactions.length === 0 ? (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Solve a previously unsolved problem to earn your first +1 EB.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border text-xs">
+            {epibits.transactions.slice(0, 10).map((tx) => (
+              <li
+                key={tx.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{tx.reason}</p>
+                  <p className="text-[0.68rem] text-muted-foreground">
+                    {tx.kind.replace(/_/g, " ")} ·{" "}
+                    {tx.createdAt.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 font-mono tabular-nums">
+                  <span className={tx.amount >= 0 ? "text-success" : "text-warning"}>
+                    {tx.amount >= 0 ? `+${tx.amount}` : tx.amount} EB
+                  </span>
+                  <span className="text-muted-foreground">bal {tx.balanceAfter}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* GitHub README Embed */}

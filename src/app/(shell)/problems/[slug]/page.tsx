@@ -30,6 +30,7 @@ import { parseContent } from "@/lib/validation/content";
 import type { Signature } from "@/lib/code-execution/signature";
 import { inputStep, parseWireInput } from "@/lib/trace/wire";
 import { route } from "@/lib/utils";
+import { getProblemHintEconomyState } from "@/services/epibits";
 import { listHighlightsFor } from "@/services/highlights";
 import { getNoteFor, isBookmarked } from "@/services/library";
 import { getListsForProblemPicker } from "@/services/problem-lists";
@@ -113,18 +114,32 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
     signedIn: Boolean(user),
   };
 
-  const [bookmarked, note, highlights, userLists] = user
-    ? await Promise.all([
-        isBookmarked({ userId: user.id, entityType: "PROBLEM", entityId: problem.id }),
-        getNoteFor({ userId: user.id, entityType: "PROBLEM", entityId: problem.id }),
-        listHighlightsFor({
+  const [bookmarked, note, highlights, userLists, hintRows] = await Promise.all([
+    user
+      ? isBookmarked({ userId: user.id, entityType: "PROBLEM", entityId: problem.id })
+      : Promise.resolve(false),
+    user
+      ? getNoteFor({ userId: user.id, entityType: "PROBLEM", entityId: problem.id })
+      : Promise.resolve(null),
+    user
+      ? listHighlightsFor({
           userId: user.id,
           entityType: "PROBLEM",
           entityId: problem.id,
-        }),
-        getListsForProblemPicker(user.id, problem.id),
-      ])
-    : [false, null, [], []];
+        })
+      : Promise.resolve([]),
+    user ? getListsForProblemPicker(user.id, problem.id) : Promise.resolve([]),
+    prisma.hint.findMany({
+      where: { problemId: problem.id },
+      orderBy: { order: "asc" },
+      select: { order: true, body: true },
+    }),
+  ]);
+  const hintEconomy = await getProblemHintEconomyState(
+    user?.id,
+    problem.id,
+    hintRows
+  );
 
   const description = (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -260,6 +275,8 @@ export default async function ProblemPage({ params }: PageProps<"/problems/[slug
         totalHints={problem.hintCount}
         initiallyRevealed={problem.progress.hintsRevealed}
         signedIn={Boolean(user)}
+        epibitsBalance={hintEconomy.balance}
+        paidHints={hintEconomy.hints}
       />
 
       <Separator />
