@@ -29,6 +29,7 @@ import { LLD_COURSE } from "@/data/lld";
 import { PATTERNS } from "@/data/patterns";
 import { PROBLEMS } from "@/data/problems";
 import { SYSTEM_DESIGN_COURSE } from "@/data/system-design";
+import { clientEnv } from "@/lib/env";
 import { site } from "@/lib/site";
 import { cn, route } from "@/lib/utils";
 
@@ -36,6 +37,13 @@ export const metadata: Metadata = {
   title: `${site.name} — ${site.tagline}`,
   description: site.description,
   alternates: { canonical: "/" },
+  // Zero-script ownership verification tag for Google AdSense. Does NOT load
+  // adsbygoogle.js, does NOT enable Auto Ads, and is scoped to the public
+  // homepage only (Campus stays permanently free of ad scripts and tags).
+  other: {
+    "google-adsense-account":
+      clientEnv.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "ca-pub-3759694824552346",
+  },
 };
 
 /**
@@ -193,6 +201,7 @@ export default function LandingPage() {
         label="Campus"
         title="Campus: the college edition"
         intro="Everything in Learn, run by your college: faculty assign courses and problems, set timed exams and grade them, and students prepare for placements with mock interviews, preparation tracks and roadmaps. Personal notes and highlights stay private; the college only sees the work it assigns."
+        className="bg-card/40"
       >
         <FeatureGrid items={CAMPUS_ITEMS} columns={4} />
         <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center">
@@ -219,25 +228,29 @@ export default function LandingPage() {
 
       <LearningLoop />
 
-      <section className="border-t border-border">
+      <section className="border-t border-border bg-card/30">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="label-mono tracking-wider uppercase">05 / Start</p>
-              <h2 className="display mt-3 text-3xl sm:text-4xl">
-                Every course, every problem. Free.
+              <h2 className="display text-3xl sm:text-4xl">
+                Start learning free today.
               </h2>
               <p className="mt-3 max-w-xl text-muted-foreground">
-                No paid tier, no card. Create an account to save your progress, notes
-                and revision schedule.
+                Start free with restrained ads on approved Learn pages, or switch to
+                ad-free Learn Pro anytime. Campus is permanently ad-free.
               </p>
             </div>
-            <Button asChild size="lg" className="h-11 shrink-0 px-5 text-base">
-              <Link href="/signup">
-                Create your account
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild variant="outline" size="lg" className="h-11 shrink-0 px-5 text-base">
+                <Link href="/pricing">View plans</Link>
+              </Button>
+              <Button asChild size="lg" className="h-11 shrink-0 px-5 text-base">
+                <Link href="/signup">
+                  Create your account
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -252,7 +265,7 @@ function Hero() {
         <div>
           <p className="flex items-center gap-2 label-mono">
             <span className="size-1.5 bg-primary" aria-hidden="true" />
-            Free for every learner. No paid tier.
+            Free to start · Optional ad-free Learn Pro · Ad-free Campus
           </p>
           <h1
             id="hero-heading"
@@ -278,7 +291,7 @@ function Hero() {
               <Link href="/campus/login">Enter Campus</Link>
             </Button>
           </div>
-          <dl className="mt-10 grid max-w-md grid-cols-4 gap-4 border-t border-border pt-6">
+          <dl className="mt-10 grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-6 sm:grid-cols-4 sm:gap-4">
             {FACTS.map((fact) => (
               <div key={fact.label}>
                 <dt className="label-mono">{fact.label}</dt>
@@ -309,6 +322,7 @@ function Section({
   title,
   intro,
   action,
+  className,
   children,
 }: {
   id: string;
@@ -317,6 +331,7 @@ function Section({
   title: string;
   intro: string;
   action?: { href: string; text: string };
+  className?: string;
   children: React.ReactNode;
 }) {
   const headingId = `${id}-heading`;
@@ -324,7 +339,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="scroll-mt-20 border-t border-border"
+      className={cn("scroll-mt-20 border-t border-border", className)}
     >
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

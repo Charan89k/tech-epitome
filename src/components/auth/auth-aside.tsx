@@ -1,5 +1,7 @@
+import { cn } from "@/lib/utils";
+
 /**
- * The method, in one line under the auth card.
+ * The method, in one line beside/under the auth card.
  *
  * Shows the product's actual thesis — pattern recognition — instead of stock
  * marketing copy, so the first thing a new user reads is what the platform
@@ -7,13 +9,31 @@
  */
 const STEPS = ["See", "Recognise", "Attempt", "Recall"] as const;
 
-export function AuthAside() {
+export function AuthAside({
+  className,
+  align = "center",
+}: {
+  className?: string;
+  align?: "center" | "start";
+}) {
   return (
-    <aside aria-label="The method" className="mt-8 w-full max-w-md text-center">
-      <p className="text-foreground/90 text-sm font-medium text-balance">
+    <aside
+      aria-label="The method"
+      className={cn(
+        "mt-8 w-full max-w-md",
+        align === "center" ? "text-center" : "text-left",
+        className
+      )}
+    >
+      <p className="text-sm font-medium text-balance text-foreground/90">
         Stop memorising problems. Start recognising patterns.
       </p>
-      <ol className="text-muted-foreground mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs">
+      <ol
+        className={cn(
+          "mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground",
+          align === "center" ? "justify-center" : "justify-start"
+        )}
+      >
         {STEPS.map((step, index) => (
           <li key={step} className="flex items-center gap-2">
             {index > 0 && (
@@ -22,7 +42,7 @@ export function AuthAside() {
               </span>
             )}
             <span>
-              <span className="text-brand-400 mr-1 font-mono tabular-nums">
+              <span className="mr-1 font-mono text-brand-400 tabular-nums">
                 {String(index + 1).padStart(2, "0")}
               </span>
               {step}

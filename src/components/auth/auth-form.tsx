@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import {
   signInAction,
@@ -55,6 +55,7 @@ export function AuthForm({
   // clears, as it should.
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const fieldErrors = state.fieldErrors ?? {};
 
@@ -69,7 +70,7 @@ export function AuthForm({
           {portal?.subtitle ??
             (mode === "signin"
               ? "Pick up where you left off."
-              : "Free for every learner. No card.")}
+              : "Start free on Learn — no card required.")}
         </p>
       </header>
 
@@ -164,7 +165,7 @@ export function AuthForm({
           id="password"
           name="password"
           label="Password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
           placeholder={mode === "signup" ? "At least 10 characters" : undefined}
           hint={
@@ -174,6 +175,16 @@ export function AuthForm({
           }
           error={fieldErrors.password}
           required
+          trailing={
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          }
         />
 
         <SubmitButton mode={mode} />
@@ -270,6 +281,7 @@ type FieldProps = {
   /** Set to keep the value across a failed submit (React resets uncontrolled fields). */
   value?: string;
   onValueChange?: (value: string) => void;
+  trailing?: React.ReactNode;
 };
 
 function Field({
@@ -284,6 +296,7 @@ function Field({
   required,
   value,
   onValueChange,
+  trailing,
 }: FieldProps) {
   const describedBy =
     [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
@@ -293,24 +306,28 @@ function Field({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        required={required}
-        value={value}
-        onChange={
-          onValueChange ? (event) => onValueChange(event.target.value) : undefined
-        }
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn(
-          "h-10",
-          error && "border-destructive focus-visible:ring-destructive/40"
-        )}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          required={required}
+          value={value}
+          onChange={
+            onValueChange ? (event) => onValueChange(event.target.value) : undefined
+          }
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn(
+            "h-10",
+            trailing && "pr-10",
+            error && "border-destructive focus-visible:ring-destructive/40"
+          )}
+        />
+        {trailing}
+      </div>
       {hint && !error && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}

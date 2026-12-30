@@ -92,7 +92,7 @@ export function SiteHeader({ user, streak, unreadNotifications }: Props) {
   const home = !user ? "/" : product === "campus" ? "/campus" : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 sm:px-4">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/92 px-3 backdrop-blur-md sm:px-4">
       <MobileNav user={user} pathname={pathname} />
 
       <Link href={route(home)} className="mr-1 flex items-center rounded-md px-1 py-1">
@@ -101,7 +101,7 @@ export function SiteHeader({ user, streak, unreadNotifications }: Props) {
 
       <nav
         aria-label="Products"
-        className="mr-2 hidden items-center rounded-md border border-border p-0.5 sm:flex"
+        className="mr-2 hidden items-center rounded-md border border-border bg-muted/40 p-0.5 sm:flex"
       >
         {PRODUCTS.map((p) => (
           <Link
@@ -109,9 +109,9 @@ export function SiteHeader({ user, streak, unreadNotifications }: Props) {
             href={route(p.id === "campus" && !user ? "/campus/login" : p.href)}
             aria-current={product === p.id ? "true" : undefined}
             className={cn(
-              "rounded-[3px] px-2 py-1 text-xs font-medium transition-colors",
+              "rounded-[4px] px-2.5 py-1 text-xs font-medium transition-all",
               product === p.id
-                ? "bg-accent text-foreground"
+                ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -241,7 +241,7 @@ function MobileNav({ user, pathname }: { user: NavViewer; pathname: string }) {
             <p className="mb-1.5 px-2 text-xs font-medium text-muted-foreground">
               Products
             </p>
-            <ul className="flex gap-2 px-2">
+            <ul className="grid grid-cols-2 gap-2 px-2">
               {PRODUCTS.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -250,10 +250,10 @@ function MobileNav({ user, pathname }: { user: NavViewer; pathname: string }) {
                       productForPath(pathname) === p.id ? "true" : undefined
                     }
                     className={cn(
-                      "block rounded-md border border-border px-3 py-1.5 text-sm",
+                      "block rounded-md border px-3 py-2 text-center text-sm transition-colors",
                       productForPath(pathname) === p.id
-                        ? "bg-accent font-medium text-foreground"
-                        : "text-muted-foreground"
+                        ? "border-primary/40 bg-accent font-medium text-foreground"
+                        : "border-border text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {p.label}

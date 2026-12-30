@@ -103,6 +103,12 @@ export const primaryNav: NavGroup[] = [
         description: "Search and filter the catalogue, solve, track attempts",
       },
       {
+        title: "Question Bank",
+        href: "/questions",
+        icon: FileText,
+        description: "Curated MCQ, aptitude, SQL and coding practice questions",
+      },
+      {
         title: "Daily Challenge",
         href: "/daily",
         icon: CalendarCheck,
@@ -432,6 +438,7 @@ export const marketingNav = [
   { title: "Courses", href: "/learn" },
   { title: "Visualizer", href: "/visualize" },
   { title: "Contests", href: "/contests" },
+  { title: "Pricing", href: "/pricing" },
   { title: "Campus", href: "/campus/login" },
 ] as const;
 

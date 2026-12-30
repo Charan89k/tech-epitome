@@ -1,0 +1,3 @@
+# Google AdSense ads.txt record for Tech Epitome (techepitome.in).
+# Verify this exact line matches AdSense -> Sites -> ads.txt before requesting review.
+google.com, pub-3759694824552346, DIRECT, f08c47fec0942fa0

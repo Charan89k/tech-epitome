@@ -565,7 +565,10 @@ model User {
   suspendedAt    DateTime?
   /// Stamped into the JWT at sign-in. Bumping it (suspension, sign out
   /// everywhere) invalidates every token minted before.
-  sessionVersion Int        @default(0)
+  sessionVersion   Int        @default(0)
+  /// When true, every sign-in (Email/Password, Google, GitHub) requires a
+  /// 6-digit email OTP challenge before a full session is granted.
+  twoFactorEnabled Boolean    @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -618,6 +621,8 @@ model User {
   communityBlocks       CommunityBlock[]         @relation("CommunityBlocker")
   communityBlockedBy    CommunityBlock[]         @relation("CommunityBlocked")
   communityModerator    CommunityModerator?
+  subscriptions         Subscription[]
+  payments              Payment[]
   communityRestriction  CommunityRestriction?
 
   @@index([role])
@@ -2812,4 +2817,454 @@ model CommunityBlock {
   @@id([blockerId, blockedId])
   @@index([blockedId])
   @@map("community_blocks")
+}
+
+// ===========================================================================
+// MONETIZATION, SUBSCRIPTIONS & BILLING
+//
+// Deliberately kept out of `te_tenant` grants: personal Learn subscriptions
+// and payment records belong strictly to the user and platform ops, never to
+// any college or Campus workspace.
+// ===========================================================================
+
+enum BillingProvider {
+  RAZORPAY
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  CREATED
+  PENDING
+  AUTHENTICATION_REQUIRED
+  ACTIVE
+  PAYMENT_FAILED
+  PAST_DUE
+  PAUSED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION_INITIAL
+  SUBSCRIPTION_RENEWAL
+  ONE_TIME
+}
+
+enum BillingEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+/// Centralized, database-backed plan catalogue. Commercial prices are stored in
+/// minor currency units (paise for INR) and left null until configured by an
+/// operator — never invented or hardcoded in UI components.
+model SubscriptionPlan {
+  id             String           @id @default(cuid())
+  key            String           @unique
+  name           String
+  description    String           @db.Text
+  interval       BillingInterval?
+  priceMinor     Int?
+  currency       String           @default("INR")
+  isPaid         Boolean          @default(false)
+  adFree         Boolean          @default(false)
+  active         Boolean          @default(true)
+  provider       BillingProvider?
+  providerPlanId String?          @unique
+  features       String[]
+  sortOrder      Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([active, sortOrder])
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String
+  planId                 String
+  provider               BillingProvider    @default(RAZORPAY)
+  providerSubscriptionId String             @unique
+  status                 SubscriptionStatus @default(CREATED)
+  startedAt              DateTime?
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  nextBillingAt          DateTime?
+  gracePeriodEndsAt      DateTime?
+  cancelledAt            DateTime?
+  endedAt                DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  refundedAt             DateTime?
+  metadata               Json?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments      Payment[]
+  billingEvents BillingEvent[]
+
+  @@index([userId, status])
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+/// Auditable payment ledger. `userId` is nullable with SetNull so financial
+/// records remain auditable if an account is deleted.
+model Payment {
+  id                  String          @id @default(cuid())
+  userId              String?
+  subscriptionId      String?
+  provider            BillingProvider @default(RAZORPAY)
+  providerPaymentId   String          @unique
+  providerOrderId     String?
+  providerInvoiceId   String?
+  amountMinor         Int
+  currency            String          @default("INR")
+  status              PaymentStatus   @default(CREATED)
+  purpose             PaymentPurpose  @default(SUBSCRIPTION_INITIAL)
+  receiptUrl          String?
+  failureCode         String?
+  failureReason       String?
+  refundedAmountMinor Int             @default(0)
+  capturedAt          DateTime?
+  refundedAt          DateTime?
+  /// Sanitized provider metadata only — never secrets or card details.
+  providerReference   Json?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("payments")
+}
+
+/// Idempotency and audit ledger for incoming provider webhooks.
+model BillingEvent {
+  id              String             @id @default(cuid())
+  provider        BillingProvider    @default(RAZORPAY)
+  providerEventId String             @unique
+  eventType       String
+  status          BillingEventStatus @default(RECEIVED)
+  subscriptionId  String?
+  payloadHash     String
+  errorMessage    String?            @db.Text
+  receivedAt      DateTime           @default(now())
+  processedAt     DateTime?
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([status, receivedAt])
+  @@index([eventType])
+  @@index([subscriptionId])
+  @@map("billing_events")
+}
+
+// ===========================================================================
+// CENTRALISED QUESTION CMS
+//
+// Additive, extensible multi-type question bank managing Learn Free, Learn
+// Paid, Campus Global, and Campus Institution destinations from one admin
+// interface while keeping hidden answers, hidden test cases, and college
+// ownership strictly isolated.
+//
+// Existing `Problem`, `AptitudeQuestion`, `QuestionBank`, `BankQuestion`, and
+// `AssessmentVersion` tables remain untouched and fully compatible.
+// ===========================================================================
+
+enum CmsQuestionType {
+  MCQ_SINGLE
+  MCQ_MULTI
+  CODING
+  APTITUDE
+  TRUE_FALSE
+  FILL_BLANK
+  MATCH_FOLLOWING
+  SHORT_ANSWER
+  LONG_ANSWER
+  SQL
+  OUTPUT_PREDICTION
+  CODE_DEBUGGING
+  SCENARIO
+}
+
+enum CmsQuestionStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+  REJECTED
+}
+
+enum ContentDestination {
+  LEARN_FREE
+  LEARN_PAID
+  CAMPUS_GLOBAL
+  CAMPUS_INSTITUTION
+  PRIVATE_DRAFT
+}
+
+enum CmsImportStatus {
+  PENDING
+  VALIDATING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+/// Top-level CMS subject (e.g., Programming, DSA, Aptitude, Database Systems).
+model CmsSubject {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  topics    CmsTopic[]
+  questions CmsQuestion[]
+
+  @@index([active, sortOrder])
+  @@map("cms_subjects")
+}
+
+/// Hierarchical Topic / Subtopic inside a subject (`parentId` nullable).
+model CmsTopic {
+  id          String   @id @default(cuid())
+  subjectId   String
+  parentId    String?
+  slug        String
+  name        String
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject          CmsSubject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  parent           CmsTopic?     @relation("CmsTopicTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children         CmsTopic[]    @relation("CmsTopicTree")
+  topicQuestions   CmsQuestion[] @relation("CmsQuestionTopic")
+  subtopicQuestions CmsQuestion[] @relation("CmsQuestionSubtopic")
+
+  @@unique([subjectId, slug])
+  @@index([subjectId, active, sortOrder])
+  @@index([parentId])
+  @@map("cms_topics")
+}
+
+/// Unified question identity & access metadata. Immutable content snapshots
+/// live in `CmsQuestionVersion`, and coding test cases live in
+/// `CmsQuestionTestCase` so hidden cases are never selected in public reads.
+model CmsQuestion {
+  id               String               @id @default(cuid())
+  code             String               @unique
+  slug             String               @unique
+  type             CmsQuestionType
+  title            String
+  difficulty       Difficulty           @default(MEDIUM)
+  status           CmsQuestionStatus    @default(DRAFT)
+  destinations     ContentDestination[] @default([PRIVATE_DRAFT])
+  /// Set only for institution-owned Campus questions (`CAMPUS_INSTITUTION`).
+  institutionId    String?
+  subjectId        String?
+  topicId          String?
+  subtopicId       String?
+  tags             String[]             @default([])
+  marks            Int                  @default(1)
+  negativeMarks    Decimal              @default(0) @db.Decimal(6, 2)
+  timeLimitSeconds Int?
+  scheduledFor     DateTime?
+  currentVersion   Int                  @default(1)
+  publishedVersion Int?
+  /// Optional bridge to an existing `Problem` row (never duplicates it).
+  linkedProblemId  String?
+  source           String               @default("Original")
+  completenessScore Int                 @default(0)
+  createdById      String?
+  updatedById      String?
+  reviewedById     String?
+  publishedById    String?
+  publishedAt      DateTime?
+  archivedAt       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  subject         CmsSubject?            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  topic           CmsTopic?              @relation("CmsQuestionTopic", fields: [topicId], references: [id], onDelete: Restrict)
+  subtopic        CmsTopic?              @relation("CmsQuestionSubtopic", fields: [subtopicId], references: [id], onDelete: Restrict)
+  versions        CmsQuestionVersion[]
+  testCases       CmsQuestionTestCase[]
+  collectionItems CmsCollectionItem[]
+
+  @@index([status, type])
+  @@index([difficulty, status])
+  @@index([institutionId, status])
+  @@index([subjectId, topicId])
+  @@index([updatedAt])
+  @@map("cms_questions")
+}
+
+/// Versioned snapshot of a question's content and server-only answer key.
+model CmsQuestionVersion {
+  id                String   @id @default(cuid())
+  questionId        String
+  version           Int
+  title             String
+  statement         String   @db.Text
+  codeSnippet       String?  @db.Text
+  /// Validated optional media asset descriptors [{ url, alt, kind }].
+  assets            Json     @default("[]")
+  /// Type-specific structured body (options, coding I/O specs, hints, etc.).
+  payload           Json     @default("{}")
+  /// SERVER-ONLY answer key (correct option ids, expected answer, etc.).
+  answerKey         Json     @default("{}")
+  explanation       String?  @db.Text
+  completenessScore Int      @default(0)
+  changeNote        String?
+  createdById       String?
+  createdAt         DateTime @default(now())
+
+  question CmsQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, version])
+  @@index([questionId, createdAt])
+  @@map("cms_question_versions")
+}
+
+/// Separate table for coding test cases so hidden tests can never leak into
+/// learner/student payloads via accidental projection.
+model CmsQuestionTestCase {
+  id             String   @id @default(cuid())
+  questionId     String
+  version        Int
+  input          String   @db.Text
+  expectedOutput String   @db.Text
+  isHidden       Boolean  @default(false)
+  weight         Int      @default(1)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  question CmsQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, version, isHidden, sortOrder])
+  @@map("cms_question_test_cases")
+}
+
+/// Reusable question collections (manual or dynamic filter-based).
+model CmsQuestionCollection {
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  name          String
+  description   String?              @db.Text
+  coverImageUrl String?
+  destinations  ContentDestination[] @default([PRIVATE_DRAFT])
+  institutionId String?
+  status        CmsQuestionStatus    @default(DRAFT)
+  /// When true, members are computed from `filterRule` rather than manual items.
+  isDynamic     Boolean              @default(false)
+  filterRule    Json?
+  createdById   String?
+  updatedById   String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  items CmsCollectionItem[]
+
+  @@index([status])
+  @@index([institutionId, status])
+  @@map("cms_question_collections")
+}
+
+model CmsCollectionItem {
+  collectionId String
+  questionId   String
+  position     Int      @default(0)
+  addedById    String?
+  addedAt      DateTime @default(now())
+
+  collection CmsQuestionCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  question   CmsQuestion           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, questionId])
+  @@index([questionId])
+  @@map("cms_collection_items")
+}
+
+/// Tracks CSV/JSON bulk import jobs with full error & duplicate reporting.
+model CmsImportJob {
+  id             String          @id @default(cuid())
+  format         String
+  filename       String
+  status         CmsImportStatus @default(PENDING)
+  institutionId  String?
+  totalRows      Int             @default(0)
+  successCount   Int             @default(0)
+  failedCount    Int             @default(0)
+  duplicateCount Int             @default(0)
+  warnings       Json            @default("[]")
+  errors         Json            @default("[]")
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  completedAt    DateTime?
+
+  @@index([createdAt])
+  @@index([institutionId, createdAt])
+  @@map("cms_import_jobs")
+}
+
+// ===========================================================================
+// EMAIL OTP TWO-FACTOR AUTHENTICATION
+// ===========================================================================
+
+model EmailOtpChallenge {
+  id                 String    @id @default(cuid())
+  userId             String
+  /// Random opaque cookie binding token (SHA-256 hex digest — never plaintext).
+  challengeTokenHash String    @unique
+  /// HMAC-SHA256 digest of `${id}:${code}` keyed with AUTH_SECRET.
+  codeHash           String
+  /// "credentials" | "google" | "github" | "link"
+  provider           String    @default("credentials")
+  purpose            String    @default("SIGNIN_2FA")
+  redirectTo         String    @default("/dashboard")
+  attempts           Int       @default(0)
+  maxAttempts        Int       @default(5)
+  expiresAt          DateTime
+  resendAfter        DateTime
+  consumedAt         DateTime?
+  invalidatedAt      DateTime?
+  ipAddress          String?
+  userAgent          String?
+  createdAt          DateTime  @default(now())
+
+  @@index([userId, purpose, consumedAt])
+  @@index([expiresAt])
+  @@map("email_otp_challenges")
 }

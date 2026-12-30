@@ -10,6 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { PageHeader } from "@/components/common/page-header";
 import { VISUALIZATIONS } from "@/components/visualization/registry";
@@ -129,6 +130,8 @@ export default async function ExplorePage() {
           </li>
         ))}
       </ul>
+
+      <ServerAdSlot slot="discovery" pathname="/explore" className="mt-10" />
     </div>
   );
 }

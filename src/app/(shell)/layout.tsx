@@ -1,7 +1,10 @@
+import { AdProvider } from "@/components/ads/ad-provider";
+import { ConsentBanner } from "@/components/ads/consent-banner";
 import { AppRail } from "@/components/layout/app-rail";
 import { CommandPaletteProvider } from "@/components/layout/command-palette";
 import { ShellSurface } from "@/components/layout/shell-surface";
 import { SiteHeader } from "@/components/layout/site-header";
+import { getServerAdContext } from "@/lib/ads/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listMyMemberships } from "@/services/institutions";
 import { unreadCount } from "@/services/notifications";
@@ -20,14 +23,13 @@ import { getStreak } from "@/services/progress";
  */
 export default async function ShellLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
-  // Two small per-user reads, in parallel, only when there is a user.
-  const [streak, unread, memberships] = user
-    ? await Promise.all([
-        getStreak(user.id),
-        unreadCount(user.id),
-        listMyMemberships(user),
-      ])
-    : [0, 0, []];
+  // Two small per-user reads plus server-side ad eligibility, in parallel.
+  const [streak, unread, memberships, adCtx] = await Promise.all([
+    user ? getStreak(user.id) : Promise.resolve(0),
+    user ? unreadCount(user.id) : Promise.resolve(0),
+    user ? listMyMemberships(user) : Promise.resolve([]),
+    getServerAdContext(),
+  ]);
   // Staff tools link to one college, so a teaching membership comes first.
   const primary = memberships.find((m) => m.role !== "STUDENT") ?? memberships[0];
   const campusMember = user?.role === "ADMIN" || memberships.length > 0;
@@ -35,7 +37,7 @@ export default async function ShellLayout({ children }: LayoutProps<"/">) {
     ? { slug: primary.institution.slug, role: primary.role }
     : null;
 
-  return (
+  const shellContent = (
     <ShellSurface>
       <CommandPaletteProvider
         viewer={user ? { role: user.role, campusMember, campus } : null}
@@ -69,5 +71,25 @@ export default async function ShellLayout({ children }: LayoutProps<"/">) {
         </div>
       </CommandPaletteProvider>
     </ShellSurface>
+  );
+
+  // Never mount the ad provider or consent banner during an initial Campus render.
+  if (adCtx.isCampus) {
+    return shellContent;
+  }
+
+  return (
+    <AdProvider
+      adsConfigured={adCtx.adsConfigured}
+      clientId={adCtx.clientId}
+      isAdFree={adCtx.isAdFree}
+      isAdmin={adCtx.isAdmin}
+      nonce={adCtx.nonce}
+      initialConsent={adCtx.consent}
+      consentModeDefault={adCtx.consentModeDefault}
+    >
+      {shellContent}
+      <ConsentBanner />
+    </AdProvider>
   );
 }

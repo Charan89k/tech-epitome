@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ListChecks, SlidersHorizontal } from "lucide-react";
 
+import { ServerAdSlot } from "@/components/ads/server-ad-slot";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { MiniDiagram } from "@/components/marketing/mini-diagrams";
@@ -258,6 +259,8 @@ export default async function ProblemsPage({
           </div>
         )}
       </div>
+
+      <ServerAdSlot slot="listing" pathname="/problems" className="mt-10" />
     </div>
   );
 }

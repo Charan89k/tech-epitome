@@ -50,6 +50,7 @@ const OWN_ROWS = {
   CommunityVote: (args: FindArgs) => prisma.communityVote.findMany(args),
   CommunityModerator: (args: FindArgs) => prisma.communityModerator.findMany(args),
   CommunityRestriction: (args: FindArgs) => prisma.communityRestriction.findMany(args),
+  Subscription: (args: FindArgs) => prisma.subscription.findMany(args),
 };
 
 type FindArgs = { where: { userId: string }; take: number };
@@ -63,6 +64,8 @@ export const EXPORT_HANDLED_SEPARATELY = {
   AIConversation: "Exported with its messages",
   InterviewSession: "Exported with its messages and evaluation",
   AssessmentAttempt: "Exported without scores, which may not be released yet",
+  Payment: "Exported separately with non-secret billing fields only",
+  EmailOtpChallenge: "Short-lived 2FA challenge hashes; excluded for security",
 } as const;
 
 const SECRET_KEY = /hash|token|secret|password/i;
@@ -152,6 +155,25 @@ export async function exportAccountData(
     }),
   };
 
+  const payments = await prisma.payment.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      subscriptionId: true,
+      provider: true,
+      providerPaymentId: true,
+      amountMinor: true,
+      currency: true,
+      status: true,
+      purpose: true,
+      refundedAmountMinor: true,
+      capturedAt: true,
+      refundedAt: true,
+      createdAt: true,
+    },
+    take: EXPORT_ROW_LIMIT,
+  });
+
   return withoutSecrets({
     exportedAt: new Date().toISOString(),
     about:
@@ -159,6 +181,7 @@ export async function exportAccountData(
     account,
     linkedAccounts,
     tables,
+    payments,
     tutorConversations,
     interviews,
     examAttempts,

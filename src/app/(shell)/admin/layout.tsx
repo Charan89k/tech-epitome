@@ -30,10 +30,12 @@ const TABS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/institutions", label: "Institutions" },
   { href: "/admin/content", label: "Content" },
+  { href: "/admin/questions", label: "Questions" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/contests", label: "Contests" },
   { href: "/admin/aptitude", label: "Aptitude" },
   { href: "/admin/ai", label: "AI usage" },
+  { href: "/admin/billing", label: "Billing" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/operations", label: "Operations" },
 ] as const;

@@ -102,6 +102,9 @@ export const authConfig = {
         session.user.id = token.id as string;
         session.user.role = (token.role as "USER" | "ADMIN") ?? "USER";
         session.user.sessionVersion = typeof token.sv === "number" ? token.sv : 0;
+        session.user.mfaPending = Boolean(token.mfaPending);
+        session.user.mfaChallengeId =
+          typeof token.mfaChallengeId === "string" ? token.mfaChallengeId : null;
       }
       return session;
     },
