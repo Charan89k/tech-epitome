@@ -116,7 +116,7 @@ Subscribe to these official events:
 - `NEXT_PUBLIC_CONSENT_MODE_DEFAULT="denied"`
 
 ### `ads.txt`
-Replace the placeholder comments in [public/ads.txt](../public/ads.txt) with the exact line provided by Google AdSense after site approval. Do not invent a publisher ID.
+[public/ads.txt](../public/ads.txt) is configured with publisher ID `pub-3759694824552346` (`google.com, pub-3759694824552346, DIRECT, f08c47fec0942fa0`). Verify the exact line matches **AdSense → Sites → ads.txt** before requesting review. Site ownership is also exposed via the zero-script `<meta name="google-adsense-account">` tag on the public homepage (`src/app/(marketing)/page.tsx`) without loading `adsbygoogle.js` globally or touching Campus.
 
 ## 6. CSP (`src/proxy.ts`)
 
