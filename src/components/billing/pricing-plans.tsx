@@ -209,7 +209,7 @@ export function PricingPlans({
       )}
 
       {billingEnabled && razorpayMode === "test" && (
-        <div className="mx-auto max-w-4xl rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-center text-xs text-warning-foreground">
+        <div className="mx-auto max-w-4xl rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-center text-xs text-warning">
           Razorpay is currently in <strong>test mode</strong>. No real money is charged.
         </div>
       )}
@@ -261,7 +261,7 @@ export function PricingPlans({
 
         {/* Paid Plan */}
         {paidPlan && (
-          <article className="flex flex-col rounded-xl border border-primary/50 bg-card p-6 shadow-sm">
+          <article className="flex flex-col rounded-xl border border-primary/45 border-t-2 border-t-primary bg-card p-6 shadow-raised">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-xl font-semibold">{paidPlan.name}</h2>

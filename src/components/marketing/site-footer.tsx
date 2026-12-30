@@ -19,6 +19,7 @@ const COLUMNS = [
     heading: "Practice",
     links: [
       { title: "Problems", href: "/problems" },
+      { title: "Question bank", href: "/questions" },
       { title: "Visualize", href: "/visualize" },
       { title: "Design exercises", href: "/system-design" },
     ],

@@ -20,8 +20,8 @@ import { route } from "@/lib/utils";
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:px-6">
         {/* Mobile nav */}
         <Sheet>
           <SheetTrigger asChild>
@@ -40,29 +40,38 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                 <Logo />
               </SheetTitle>
             </SheetHeader>
-            <nav aria-label="Mobile" className="px-4">
+            <nav aria-label="Mobile" className="space-y-4 px-4">
               <ul className="space-y-0.5">
                 {marketingNav.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={route(item.href)}
-                      className="block rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+                      className="block rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
                     >
                       {item.title}
                     </Link>
                   </li>
                 ))}
-                {!signedIn && (
-                  <li>
-                    <Link
-                      href="/login"
-                      className="block rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-                    >
-                      Sign in
-                    </Link>
-                  </li>
-                )}
               </ul>
+              <div className="border-t border-border pt-4">
+                {signedIn ? (
+                  <Button asChild size="sm" className="w-full">
+                    <Link href="/dashboard">Open Dashboard</Link>
+                  </Button>
+                ) : (
+                  <div className="space-y-2">
+                    <Button asChild size="sm" className="w-full">
+                      <Link href="/explore">Explore Learn</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm" className="w-full">
+                      <Link href="/login">Sign in</Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Learn Free is ad-supported · Campus is permanently ad-free.
+              </p>
             </nav>
           </SheetContent>
         </Sheet>

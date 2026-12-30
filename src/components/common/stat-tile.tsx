@@ -13,7 +13,12 @@ type StatTileProps = {
 /** A single number with its label. Tabular figures so columns line up. */
 export function StatTile({ label, value, icon: Icon, hint, className }: StatTileProps) {
   return (
-    <div className={cn("rounded-xl border border-border bg-card p-4", className)}>
+    <div
+      className={cn(
+        "rounded-lg border border-border bg-card p-4 transition-colors hover:border-border/80",
+        className
+      )}
+    >
       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         {Icon && <Icon className="size-3.5 text-brand-400/80" aria-hidden="true" />}
         {label}

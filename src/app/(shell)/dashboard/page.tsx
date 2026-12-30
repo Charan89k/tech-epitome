@@ -84,7 +84,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="tracking-headline text-2xl font-bold sm:text-3xl">
             {greeting()}
@@ -95,6 +95,17 @@ export default async function DashboardPage() {
               ? `${data.dueReviewCount} item${data.dueReviewCount === 1 ? "" : "s"} ready for review.`
               : "Here is where you left off."}
           </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/questions">Question bank</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/problems">
+              Practice problems
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
 
@@ -192,9 +203,9 @@ function FeatureLink({
   return (
     <Link
       href={href}
-      className="group flex overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand-500/40"
+      className="group flex overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-brand-500/40 hover:shadow-sm"
     >
-      <MiniDiagram kind={diagram} className="w-32 shrink-0 border-r sm:w-40" />
+      <MiniDiagram kind={diagram} className="hidden w-36 shrink-0 border-r sm:block lg:w-40" />
       <div className="min-w-0 flex-1 p-4">
         <h2 className="flex items-center gap-1.5 font-semibold transition-colors group-hover:text-brand-200">
           {title}
@@ -220,11 +231,11 @@ function DueForReviewCard({ count }: { count: number }) {
   return (
     <Link
       href="/review"
-      className="group flex overflow-hidden rounded-xl border border-brand-500/35 bg-brand-500/6 transition-colors hover:border-brand-500/60"
+      className="group flex overflow-hidden rounded-xl border border-brand-500/35 bg-brand-500/6 transition-all hover:border-brand-500/60 hover:shadow-sm"
     >
       <MiniDiagram
         kind="stack"
-        className="w-32 shrink-0 border-r border-brand-500/20 sm:w-40"
+        className="hidden w-36 shrink-0 border-r border-brand-500/20 sm:block lg:w-40"
       />
       <div className="relative min-w-0 flex-1 p-4">
         <div className="flex items-center gap-2">
@@ -250,7 +261,7 @@ function ContinueLearningCard({ data }: { data: Data["continueLearning"] }) {
   if (!data) {
     return (
       <div className="flex overflow-hidden rounded-xl border border-border bg-card">
-        <MiniDiagram kind="pointers" className="w-32 shrink-0 border-r sm:w-40" />
+        <MiniDiagram kind="pointers" className="hidden w-36 shrink-0 border-r sm:block lg:w-40" />
         <div className="min-w-0 flex-1 p-4">
           <h2 className="flex items-center gap-1.5 font-semibold">
             <BookOpenCheck
@@ -270,7 +281,7 @@ function ContinueLearningCard({ data }: { data: Data["continueLearning"] }) {
 
   return (
     <div className="flex overflow-hidden rounded-xl border border-border bg-card">
-      <MiniDiagram kind="pointers" className="w-32 shrink-0 border-r sm:w-40" />
+      <MiniDiagram kind="pointers" className="hidden w-36 shrink-0 border-r sm:block lg:w-40" />
       <div className="min-w-0 flex-1 p-4">
         <p className="text-[0.68rem] font-medium tracking-wider text-muted-foreground uppercase">
           Continue learning

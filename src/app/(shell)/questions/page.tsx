@@ -59,7 +59,7 @@ export default async function LearnQuestionsPage({
           {data.items.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-sm"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">

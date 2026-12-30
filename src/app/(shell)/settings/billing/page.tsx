@@ -65,7 +65,7 @@ export default async function BillingSettingsPage() {
       />
 
       {summary.billingEnabled && summary.mode === "test" && (
-        <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-xs text-warning-foreground">
+        <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-xs text-warning">
           Billing is running in Razorpay <strong>test mode</strong>. Test
           transactions do not charge real funds.
         </div>

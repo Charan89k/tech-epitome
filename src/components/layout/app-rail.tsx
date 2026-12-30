@@ -62,11 +62,11 @@ export function AppRail({ user }: { user: NavViewer }) {
     <aside
       aria-label="Navigation"
       className={cn(
-        "sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 py-3 pl-3 md:block",
+        "sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 py-3 pl-3 transition-[width] duration-200 md:block",
         expanded ? "w-60" : "w-[4.25rem]"
       )}
     >
-      <nav className="flex h-full flex-col overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-card/60 p-1.5">
+      <nav className="flex h-full flex-col overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-card/80 p-1.5">
         <button
           type="button"
           onClick={toggle}

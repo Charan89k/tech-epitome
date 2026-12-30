@@ -61,7 +61,7 @@ export default async function AdminOverviewPage() {
       <StatPanel
         id="spend"
         title="AI, last 30 days"
-        description="Nobody is charged for this — Tech Epitome is free. These figures exist so the cost of running the free AI features is a measured number rather than a guess."
+        description="Measured operational spend for Learn Free, Learn Pro and Campus AI features so infrastructure costs stay transparent."
         stats={[
           { label: "Calls", value: overview.ai.calls30d },
           { label: "Cost", value: money(overview.ai.costMilliCents30d) },

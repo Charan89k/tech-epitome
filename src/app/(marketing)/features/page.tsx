@@ -112,11 +112,16 @@ export default function FeaturesPage() {
             to remove ads. Campus stays permanently ad-free through your college.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild className="h-12 w-full rounded-full px-7 text-base sm:w-auto">
+            <Button asChild size="lg" className="h-11 w-full px-6 text-base sm:w-auto">
               <Link href="/signup">Create your account</Link>
             </Button>
-            <Button asChild variant="outline" className="h-12 w-full rounded-full px-7 text-base sm:w-auto">
-              <Link href="/learn/dsa">Look around first</Link>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-11 w-full px-6 text-base sm:w-auto"
+            >
+              <Link href="/pricing">Compare plans</Link>
             </Button>
           </div>
         </div>
@@ -169,7 +174,7 @@ export default function FeaturesPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {AI.map((feature) => (
               <article key={feature.title} className="bg-card border-border rounded-lg border p-6">
-                <span className="border-border bg-muted/40 text-brand-400 flex size-9 items-center justify-center rounded-xl border">
+                <span className="border-border bg-muted/40 text-brand-400 flex size-9 items-center justify-center rounded-md border">
                   <feature.icon className="size-4" aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 text-base font-semibold">{feature.title}</h3>
@@ -192,7 +197,7 @@ export default function FeaturesPage() {
             <ul className="mt-6 space-y-3.5">
               {FREE_FACTS.map((fact) => (
                 <li key={fact} className="flex items-start gap-3">
-                  <span className="bg-brand-500/12 text-brand-400 mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
+                  <span className="bg-brand-500/12 text-brand-400 mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md">
                     <Check className="size-3" aria-hidden="true" />
                   </span>
                   <span className="text-foreground/90 text-sm leading-relaxed sm:text-base">
@@ -207,9 +212,14 @@ export default function FeaturesPage() {
               to live and stay yours. That is the only thing it is for.
             </p>
 
-            <Button asChild className="mt-6 h-11 rounded-full px-6 text-base">
-              <Link href="/signup">Start learning</Link>
-            </Button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-11 px-6 text-base">
+                <Link href="/signup">Start learning</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="h-11 px-6 text-base">
+                <Link href="/learn/dsa">Browse curriculum</Link>
+              </Button>
+            </div>
           </div>
           <ServerAdSlot slot="content" pathname="/features" className="mt-10" />
         </div>
