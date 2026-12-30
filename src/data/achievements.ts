@@ -1,21 +1,11 @@
 import type { AchievementKind } from "@/generated/prisma/enums";
+import type { AchievementCategory, Rarity } from "@/lib/gamification/engine";
 
 /**
  * Achievement definitions.
  *
- * Kept deliberately restrained: milestones that mark real progress through
- * the material, not a points economy. Nothing here is awarded for logging
- * in, and nothing compares one learner to another.
- *
- * `threshold` is interpreted per `kind` by the achievement service:
- *   PROBLEMS_SOLVED      total accepted problems
- *   DIFFICULTY_MILESTONE count at the difficulty named in the slug
- *   STREAK               consecutive study days
- *   PATTERN_MASTERY      patterns at or above the mastery score
- *   COURSE_COMPLETION    courses fully completed
- *   REVIEW_CONSISTENCY   review items cleared on time
- *   ASSESSMENT_COMPLETED college exams the student submitted themselves
- *   INTERVIEW_COMPLETED  mock interviews finished and given feedback
+ * All 14 original slugs are preserved verbatim so existing user unlocks and
+ * integration tests remain 100% compatible.
  */
 export type AchievementSeed = {
   slug: string;
@@ -26,9 +16,15 @@ export type AchievementSeed = {
   icon: string;
   xp: number;
   order: number;
+  category: AchievementCategory;
+  rarity: Rarity;
+  titleReward?: string;
+  isSecret?: boolean;
+  isCampusOnly?: boolean;
 };
 
 export const ACHIEVEMENTS: AchievementSeed[] = [
+  // --- CODING ---------------------------------------------------------------
   {
     slug: "first-problem",
     name: "First Forge",
@@ -38,36 +34,95 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Sparkles",
     xp: 50,
     order: 10,
+    category: "CODING",
+    rarity: "COMMON",
   },
   {
     slug: "ten-problems",
     name: "Ten Down",
-    description: "Solved ten problems.",
+    description: "Solved ten unique problems.",
     kind: "PROBLEMS_SOLVED",
     threshold: 10,
     icon: "ListChecks",
     xp: 100,
     order: 20,
+    category: "CODING",
+    rarity: "COMMON",
   },
   {
     slug: "fifty-problems",
     name: "Fifty Deep",
-    description: "Solved fifty problems.",
+    description: "Solved fifty unique problems.",
     kind: "PROBLEMS_SOLVED",
     threshold: 50,
     icon: "Layers",
     xp: 300,
     order: 30,
+    category: "CODING",
+    rarity: "UNCOMMON",
   },
   {
     slug: "hundred-problems",
     name: "Century",
-    description: "Solved one hundred problems.",
+    description: "Solved one hundred unique problems.",
     kind: "PROBLEMS_SOLVED",
     threshold: 100,
     icon: "Trophy",
     xp: 600,
     order: 40,
+    category: "CODING",
+    rarity: "RARE",
+    titleReward: "Centurion",
+  },
+  {
+    slug: "two-fifty-problems",
+    name: "Algorithm Enthusiast",
+    description: "Solved 250 unique problems.",
+    kind: "PROBLEMS_SOLVED",
+    threshold: 250,
+    icon: "Cpu",
+    xp: 1200,
+    order: 42,
+    category: "CODING",
+    rarity: "EPIC",
+  },
+  {
+    slug: "five-hundred-problems",
+    name: "Code Master",
+    description: "Solved 500 unique problems.",
+    kind: "PROBLEMS_SOLVED",
+    threshold: 500,
+    icon: "Crown",
+    xp: 2500,
+    order: 44,
+    category: "CODING",
+    rarity: "LEGENDARY",
+    titleReward: "Code Master",
+  },
+  {
+    slug: "thousand-problems",
+    name: "Problem Legend",
+    description: "Solved 1,000 unique problems.",
+    kind: "PROBLEMS_SOLVED",
+    threshold: 1000,
+    icon: "Swords",
+    xp: 5000,
+    order: 46,
+    category: "CODING",
+    rarity: "MYTHIC",
+    titleReward: "Legend",
+  },
+  {
+    slug: "easy-25",
+    name: "Easy Does It",
+    description: "Solved 25 Easy problems.",
+    kind: "DIFFICULTY_MILESTONE",
+    threshold: 25,
+    icon: "CheckCircle2",
+    xp: 125,
+    order: 48,
+    category: "CODING",
+    rarity: "COMMON",
   },
   {
     slug: "first-medium",
@@ -78,6 +133,20 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "TrendingUp",
     xp: 100,
     order: 50,
+    category: "CODING",
+    rarity: "COMMON",
+  },
+  {
+    slug: "medium-50",
+    name: "Medium Master",
+    description: "Solved 50 Medium problems.",
+    kind: "DIFFICULTY_MILESTONE",
+    threshold: 50,
+    icon: "Gauge",
+    xp: 500,
+    order: 55,
+    category: "CODING",
+    rarity: "RARE",
   },
   {
     slug: "first-hard",
@@ -88,6 +157,70 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Flame",
     xp: 200,
     order: 60,
+    category: "CODING",
+    rarity: "UNCOMMON",
+  },
+  {
+    slug: "hard-25",
+    name: "Hard Mode",
+    description: "Solved 25 Hard problems.",
+    kind: "DIFFICULTY_MILESTONE",
+    threshold: 25,
+    icon: "Zap",
+    xp: 900,
+    order: 64,
+    category: "CODING",
+    rarity: "EPIC",
+  },
+  {
+    slug: "hard-100",
+    name: "Hardcore Developer",
+    description: "Solved 100 Hard problems.",
+    kind: "DIFFICULTY_MILESTONE",
+    threshold: 100,
+    icon: "Shield",
+    xp: 3000,
+    order: 66,
+    category: "CODING",
+    rarity: "LEGENDARY",
+  },
+  {
+    slug: "polyglot-3",
+    name: "Polyglot",
+    description: "Got accepted solutions in 3 programming languages.",
+    kind: "LANGUAGES_USED",
+    threshold: 3,
+    icon: "Languages",
+    xp: 200,
+    order: 68,
+    category: "CODING",
+    rarity: "RARE",
+  },
+  {
+    slug: "polyglot-5",
+    name: "Language Explorer",
+    description: "Got accepted solutions in 5 programming languages.",
+    kind: "LANGUAGES_USED",
+    threshold: 5,
+    icon: "Globe",
+    xp: 500,
+    order: 69,
+    category: "CODING",
+    rarity: "EPIC",
+  },
+
+  // --- CONSISTENCY ----------------------------------------------------------
+  {
+    slug: "streak-3",
+    name: "Three-Day Spark",
+    description: "Studied three days in a row.",
+    kind: "STREAK",
+    threshold: 3,
+    icon: "Flame",
+    xp: 75,
+    order: 70,
+    category: "CONSISTENCY",
+    rarity: "COMMON",
   },
   {
     slug: "streak-7",
@@ -97,7 +230,21 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     threshold: 7,
     icon: "CalendarCheck",
     xp: 150,
-    order: 70,
+    order: 72,
+    category: "CONSISTENCY",
+    rarity: "UNCOMMON",
+  },
+  {
+    slug: "streak-14",
+    name: "Two-Week Grind",
+    description: "Studied fourteen days in a row.",
+    kind: "STREAK",
+    threshold: 14,
+    icon: "CalendarRange",
+    xp: 275,
+    order: 75,
+    category: "CONSISTENCY",
+    rarity: "RARE",
   },
   {
     slug: "streak-30",
@@ -108,7 +255,36 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "CalendarHeart",
     xp: 500,
     order: 80,
+    category: "CONSISTENCY",
+    rarity: "EPIC",
   },
+  {
+    slug: "streak-100",
+    name: "Unstoppable",
+    description: "Studied one hundred days in a row.",
+    kind: "STREAK",
+    threshold: 100,
+    icon: "Infinity",
+    xp: 1500,
+    order: 84,
+    category: "CONSISTENCY",
+    rarity: "LEGENDARY",
+  },
+  {
+    slug: "streak-365",
+    name: "Year of Code",
+    description: "Studied 365 consecutive days.",
+    kind: "STREAK",
+    threshold: 365,
+    icon: "Sun",
+    xp: 5000,
+    order: 88,
+    category: "CONSISTENCY",
+    rarity: "MYTHIC",
+    titleReward: "Relentless",
+  },
+
+  // --- LEARNING -------------------------------------------------------------
   {
     slug: "pattern-first",
     name: "Pattern Spotter",
@@ -118,6 +294,8 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Shapes",
     xp: 150,
     order: 90,
+    category: "LEARNING",
+    rarity: "COMMON",
   },
   {
     slug: "pattern-ten",
@@ -128,6 +306,8 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Boxes",
     xp: 500,
     order: 100,
+    category: "LEARNING",
+    rarity: "EPIC",
   },
   {
     slug: "course-first",
@@ -138,6 +318,20 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "GraduationCap",
     xp: 400,
     order: 110,
+    category: "LEARNING",
+    rarity: "RARE",
+  },
+  {
+    slug: "study-plan-first",
+    name: "Roadmap Complete",
+    description: "Completed every problem in a Learn study plan.",
+    kind: "STUDY_PLAN_COMPLETED",
+    threshold: 1,
+    icon: "Route",
+    xp: 450,
+    order: 115,
+    category: "LEARNING",
+    rarity: "RARE",
   },
   {
     slug: "review-fifty",
@@ -148,7 +342,49 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "Repeat2",
     xp: 300,
     order: 120,
+    category: "LEARNING",
+    rarity: "UNCOMMON",
   },
+
+  // --- COMPETITION ----------------------------------------------------------
+  {
+    slug: "first-contest",
+    name: "Arena Contender",
+    description: "Participated in your first coding contest.",
+    kind: "CONTEST_PARTICIPATION",
+    threshold: 1,
+    icon: "Swords",
+    xp: 100,
+    order: 122,
+    category: "COMPETITION",
+    rarity: "UNCOMMON",
+  },
+  {
+    slug: "contest-regular",
+    name: "Contest Regular",
+    description: "Participated in five coding contests.",
+    kind: "CONTEST_PARTICIPATION",
+    threshold: 5,
+    icon: "Medal",
+    xp: 350,
+    order: 124,
+    category: "COMPETITION",
+    rarity: "RARE",
+  },
+  {
+    slug: "contest-podium",
+    name: "Podium Finisher",
+    description: "Finished in the top 3 of a published contest.",
+    kind: "CONTEST_PODIUM",
+    threshold: 1,
+    icon: "Award",
+    xp: 800,
+    order: 126,
+    category: "COMPETITION",
+    rarity: "LEGENDARY",
+  },
+
+  // --- CAMPUS (isolated from public Learn profiles) -------------------------
   {
     slug: "first-assessment",
     name: "Pens Down",
@@ -158,6 +394,9 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "ClipboardCheck",
     xp: 100,
     order: 130,
+    category: "CAMPUS",
+    rarity: "COMMON",
+    isCampusOnly: true,
   },
   {
     slug: "first-interview",
@@ -168,5 +407,24 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
     icon: "MessagesSquare",
     xp: 150,
     order: 140,
+    category: "CAMPUS",
+    rarity: "UNCOMMON",
+    isCampusOnly: true,
+  },
+
+  // --- SPECIAL / SECRET -----------------------------------------------------
+  {
+    slug: "hidden-master",
+    name: "Shadow Solver",
+    description: "A secret milestone reserved for persistent builders.",
+    kind: "SPECIAL",
+    threshold: 1,
+    icon: "KeyRound",
+    xp: 750,
+    order: 200,
+    category: "SPECIAL",
+    rarity: "EXCLUSIVE",
+    isSecret: true,
+    titleReward: "Enigma",
   },
 ];

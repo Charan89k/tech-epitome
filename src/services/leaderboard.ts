@@ -48,7 +48,10 @@ export async function getPublicProfile(username: string) {
   });
   if (!profile) return null;
   const achievements = await prisma.userAchievement.findMany({
-    where: { userId: profile.userId },
+    where: {
+      userId: profile.userId,
+      achievement: { isCampusOnly: false },
+    },
     select: { achievement: { select: { name: true, description: true } } },
     take: 24,
   });

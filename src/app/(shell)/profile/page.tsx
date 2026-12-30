@@ -149,9 +149,12 @@ export default async function ProfilePage() {
         <Panel
           title="Achievements"
           action={
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {unlockedCount}/{achievements.length} unlocked
-            </span>
+            <Link
+              href="/achievements"
+              className="font-mono text-xs text-muted-foreground tabular-nums hover:text-foreground"
+            >
+              {unlockedCount}/{achievements.length} unlocked · View all
+            </Link>
           }
           bodyClassName="p-4 sm:p-5"
         >

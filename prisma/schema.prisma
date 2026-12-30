@@ -546,6 +546,12 @@ enum AchievementKind {
   REVIEW_CONSISTENCY
   ASSESSMENT_COMPLETED
   INTERVIEW_COMPLETED
+  LANGUAGES_USED
+  STUDY_PLAN_COMPLETED
+  CONTEST_PARTICIPATION
+  CONTEST_PODIUM
+  DAILY_CHALLENGE
+  SPECIAL
 }
 
 // ===========================================================================
@@ -1473,20 +1479,30 @@ model StudyDay {
 }
 
 model Achievement {
-  id          String          @id @default(cuid())
-  slug        String          @unique
-  name        String
-  description String
-  kind        AchievementKind
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  name         String
+  description  String
+  kind         AchievementKind
   /// Numeric bar the counter must reach, interpreted per `kind`.
-  threshold   Int
-  icon        String
-  xp          Int             @default(0)
-  order       Int             @default(0)
+  threshold    Int
+  icon         String
+  xp           Int             @default(0)
+  order        Int             @default(0)
+  category     String          @default("CODING")
+  rarity       String          @default("COMMON")
+  titleReward  String?
+  isSecret     Boolean         @default(false)
+  isCampusOnly Boolean         @default(false)
+  limitedStart DateTime?
+  limitedEnd   DateTime?
+  active       Boolean         @default(true)
+  version      Int             @default(1)
 
   users UserAchievement[]
 
   @@index([kind])
+  @@index([category, rarity])
   @@map("achievements")
 }
 
@@ -1495,6 +1511,8 @@ model UserAchievement {
   userId        String
   achievementId String
   unlockedAt    DateTime @default(now())
+  featured      Boolean  @default(false)
+  shareSlug     String?  @unique
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
@@ -1502,6 +1520,54 @@ model UserAchievement {
   @@unique([userId, achievementId])
   @@index([userId, unlockedAt])
   @@map("user_achievements")
+}
+
+/// Append-only, idempotent XP ledger. `sourceKey` prevents double-awarding.
+model XpLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  sourceKey String   @unique
+  kind      String
+  amount    Int
+  label     String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("xp_ledger")
+}
+
+/// Configurable Daily / Weekly / Monthly quest template.
+model QuestTemplate {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  /// "DAILY" | "WEEKLY" | "MONTHLY"
+  cadence     String
+  /// "PROBLEMS_SOLVED" | "MEDIUM_SOLVED" | "STUDY_DAYS" | "CHAPTERS_DONE" | "DAILY_CHALLENGE" | "CONTESTS"
+  metric      String
+  target      Int
+  xpReward    Int      @default(25)
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([cadence, active, sortOrder])
+  @@map("quest_templates")
+}
+
+/// Per-user quest completion record per period window (e.g. "2026-12-30", "2026-W53", "2026-12").
+model UserQuestCompletion {
+  id          String   @id @default(cuid())
+  userId      String
+  questSlug   String
+  periodKey   String
+  xpAwarded   Int
+  completedAt DateTime @default(now())
+
+  @@unique([userId, questSlug, periodKey])
+  @@index([userId, completedAt])
+  @@map("user_quest_completions")
 }
 
 // ===========================================================================

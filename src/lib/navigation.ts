@@ -81,9 +81,9 @@ export const primaryNav: NavGroup[] = [
       },
       {
         title: "Achievements",
-        href: "/profile",
+        href: "/achievements",
         icon: Award,
-        description: "Milestones earned from your own activity, and your public link",
+        description: "Badges, XP, developer rank, quests and shareable cards",
       },
       {
         title: "Community",
